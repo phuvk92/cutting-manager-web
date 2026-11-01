@@ -17,7 +17,8 @@
     "svg": "Kho mẫu & part file",
     "partLibraryCategories": "Danh mục kho mẫu & part",
     "savedFiles": "Bản đã lưu",
-    "bulkUpload": "Nạp mẫu hàng loạt"
+    "bulkUpload": "Nạp mẫu hàng loạt",
+    "shareManagement": "Quản lý chia sẻ file"
   },
   "serverStatus": {
     "title": "Máy chủ",

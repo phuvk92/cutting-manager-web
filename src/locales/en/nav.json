@@ -17,7 +17,8 @@
     "svg": "Pattern & Part Library",
     "partLibraryCategories": "Pattern Categories",
     "savedFiles": "Saved Files",
-    "bulkUpload": "Bulk Upload"
+    "bulkUpload": "Bulk Upload",
+    "shareManagement": "Share Management"
   },
   "serverStatus": {
     "title": "Server",

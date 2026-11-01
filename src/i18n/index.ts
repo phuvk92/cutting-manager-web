@@ -14,6 +14,7 @@ import viSavedFiles from '@/locales/vi/savedFiles.json'
 import viDevices from '@/locales/vi/devices.json'
 import viAudit from '@/locales/vi/audit.json'
 import viBulkUpload from '@/locales/vi/bulkUpload.json'
+import viShares from '@/locales/vi/shares.json'
 import viErrors from '@/locales/vi/errors.json'
 
 import enCommon from '@/locales/en/common.json'
@@ -29,6 +30,7 @@ import enSavedFiles from '@/locales/en/savedFiles.json'
 import enDevices from '@/locales/en/devices.json'
 import enAudit from '@/locales/en/audit.json'
 import enBulkUpload from '@/locales/en/bulkUpload.json'
+import enShares from '@/locales/en/shares.json'
 import enErrors from '@/locales/en/errors.json'
 
 export const defaultNS = 'common'
@@ -47,6 +49,7 @@ export const resources = {
     devices: viDevices,
     audit: viAudit,
     bulkUpload: viBulkUpload,
+    shares: viShares,
     errors: viErrors,
   },
   en: {
@@ -63,6 +66,7 @@ export const resources = {
     devices: enDevices,
     audit: enAudit,
     bulkUpload: enBulkUpload,
+    shares: enShares,
     errors: enErrors,
   },
 } as const

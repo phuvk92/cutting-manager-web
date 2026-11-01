@@ -1,0 +1,136 @@
+{
+  "pageTitle": "Quản lý chia sẻ file",
+  "pageSubtitle": "Trung tâm quản trị tập trung toàn bộ hoạt động chia sẻ file SVG giữa Admin và Client trên toàn hệ thống",
+  "breadcrumb": {
+    "admin": "Quản trị",
+    "shares": "Quản lý chia sẻ file"
+  },
+  "tabs": {
+    "all": "Tất cả lượt chia sẻ",
+    "admin": "Admin chia sẻ",
+    "client": "Client chia sẻ",
+    "history": "Lịch sử hoạt động"
+  },
+  "stats": {
+    "totalShares": "Tổng lượt chia sẻ",
+    "adminShares": "Admin chia sẻ",
+    "clientShares": "Client chia sẻ",
+    "activeShares": "Đang hoạt động",
+    "revokedShares": "Đã thu hồi",
+    "expiredShares": "Đã hết hạn",
+    "totalPreviews": "Lượt xem trước",
+    "totalDownloads": "Lượt tải xuống",
+    "activeClients": "Client có chia sẻ",
+    "sharesToday": "Chia sẻ hôm nay"
+  },
+  "filters": {
+    "keyword": "Tìm kiếm",
+    "keywordPlaceholder": "Nhập Share ID, tên file, username, client ID...",
+    "shareType": "Loại chia sẻ",
+    "allShareTypes": "Tất cả loại chia sẻ",
+    "status": "Trạng thái",
+    "allStatus": "Tất cả trạng thái",
+    "active": "Đang hoạt động",
+    "revoked": "Đã thu hồi",
+    "expired": "Đã hết hạn",
+    "dealer": "Đại lý",
+    "allDealers": "Tất cả đại lý",
+    "dateRange": "Khoảng thời gian tạo",
+    "startDate": "Từ ngày",
+    "endDate": "Đến ngày",
+    "action": "Hành động",
+    "allActions": "Tất cả hành động",
+    "result": "Kết quả",
+    "allResults": "Tất cả kết quả",
+    "search": "Tìm kiếm",
+    "reset": "Đặt lại",
+    "refresh": "Làm mới",
+    "today": "Hôm nay",
+    "last7Days": "7 ngày qua",
+    "last30Days": "30 ngày qua"
+  },
+  "shareType": {
+    "adminToClient": "ADMIN → CLIENT",
+    "clientToClient": "CLIENT → CLIENT"
+  },
+  "status": {
+    "active": "Hoạt động",
+    "revoked": "Đã thu hồi",
+    "expired": "Hết hạn"
+  },
+  "columns": {
+    "stt": "STT",
+    "shareType": "Loại Share",
+    "shareId": "Share ID",
+    "fileName": "Tên file SVG",
+    "fileId": "File ID",
+    "sharedBy": "Người chia sẻ",
+    "recipient": "Client nhận",
+    "dealer": "Đại lý",
+    "createdAt": "Ngày chia sẻ",
+    "status": "Trạng thái",
+    "views": "Lượt xem",
+    "downloads": "Lượt tải",
+    "lastAccess": "Truy cập gần nhất",
+    "actions": "Thao tác",
+    "timestamp": "Thời gian",
+    "action": "Hành động",
+    "actor": "Người thực hiện",
+    "result": "Kết quả",
+    "ip": "Địa chỉ IP",
+    "reason": "Lý do / Chi tiết",
+    "totalItems": "Tổng cộng {{total}} bản ghi"
+  },
+  "actions": {
+    "detail": "Chi tiết",
+    "revoke": "Thu hồi",
+    "previewSvg": "Xem trước SVG",
+    "copyShareId": "Sao chép Share ID",
+    "copied": "Đã sao chép vào bộ nhớ tạm",
+    "revokeTitle": "Thu hồi quyền chia sẻ",
+    "revokeConfirm": "Bạn có chắc chắn muốn thu hồi lượt chia sẻ của file \"{{name}}\"?",
+    "revokeWarning": "Cảnh báo: Sau khi thu hồi, Share ID này sẽ lập tức mất quyền truy cập và mọi token đã cấp trước đó sẽ bị vô hiệu hóa ngay. File gốc không bị xóa.",
+    "revokeReason": "Lý do thu hồi (tùy chọn)",
+    "revokeReasonPlaceholder": "Nhập lý do thu hồi lượt chia sẻ (tối đa 500 ký tự)...",
+    "cancel": "Hủy bỏ",
+    "confirmRevoke": "Xác nhận thu hồi",
+    "revokeSuccess": "Thu hồi lượt chia sẻ thành công!",
+    "revokeFailed": "Thu hồi lượt chia sẻ thất bại!",
+    "create": "Tạo chia sẻ",
+    "verify": "Xác thực",
+    "preview": "Xem trước",
+    "download": "Tải xuống",
+    "expire": "Hết hạn"
+  },
+  "results": {
+    "SUCCESS": "Thành công",
+    "FAILED": "Thất bại"
+  },
+  "receivers": {
+    "multipleOrGuest": "Nhiều / Khách"
+  },
+  "drawer": {
+    "title": "Chi tiết lượt chia sẻ",
+    "fileInfo": "Thông tin file SVG",
+    "shareInfo": "Thông tin chia sẻ",
+    "accessStats": "Thống kê truy cập",
+    "activityHistory": "Lịch sử hoạt động (Timeline)",
+    "previewSvg": "Xem trước bản vẽ",
+    "uniqueClients": "Số Client truy cập",
+    "firstAccessedAt": "Truy cập đầu tiên",
+    "verifies": "Lượt xác thực",
+    "noHistory": "Chưa ghi nhận hoạt động nào",
+    "revokedAt": "Thời điểm thu hồi",
+    "revokedBy": "Người thu hồi",
+    "revokeReason": "Lý do thu hồi",
+    "unlimited": "Không giới hạn",
+    "expiry": "Thời hạn",
+    "noExpiry": "Không giới hạn",
+    "noReason": "Không có lý do"
+  },
+  "errors": {
+    "loadSharesFailed": "Không thể tải danh sách chia sẻ",
+    "loadStatsFailed": "Không thể tải số liệu thống kê",
+    "loadHistoryFailed": "Không thể tải lịch sử hoạt động"
+  }
+}

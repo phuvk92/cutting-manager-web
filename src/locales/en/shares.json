@@ -1,0 +1,136 @@
+{
+  "pageTitle": "File Share Management",
+  "pageSubtitle": "Centralized administration for all SVG file sharing activities between Admin and Clients across the system",
+  "breadcrumb": {
+    "admin": "Administration",
+    "shares": "File Share Management"
+  },
+  "tabs": {
+    "all": "All Shares",
+    "admin": "Admin Shares",
+    "client": "Client Shares",
+    "history": "Activity History"
+  },
+  "stats": {
+    "totalShares": "Total Shares",
+    "adminShares": "Admin Shares",
+    "clientShares": "Client Shares",
+    "activeShares": "Active Shares",
+    "revokedShares": "Revoked Shares",
+    "expiredShares": "Expired Shares",
+    "totalPreviews": "Total Previews",
+    "totalDownloads": "Total Downloads",
+    "activeClients": "Active Sharing Clients",
+    "sharesToday": "Shares Today"
+  },
+  "filters": {
+    "keyword": "Search",
+    "keywordPlaceholder": "Enter Share ID, file name, username, client ID...",
+    "shareType": "Share Type",
+    "allShareTypes": "All share types",
+    "status": "Status",
+    "allStatus": "All statuses",
+    "active": "Active",
+    "revoked": "Revoked",
+    "expired": "Expired",
+    "dealer": "Dealer",
+    "allDealers": "All dealers",
+    "dateRange": "Created Date Range",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "action": "Action",
+    "allActions": "All actions",
+    "result": "Result",
+    "allResults": "All results",
+    "search": "Search",
+    "reset": "Reset",
+    "refresh": "Refresh",
+    "today": "Today",
+    "last7Days": "Last 7 days",
+    "last30Days": "Last 30 days"
+  },
+  "shareType": {
+    "adminToClient": "ADMIN → CLIENT",
+    "clientToClient": "CLIENT → CLIENT"
+  },
+  "status": {
+    "active": "Active",
+    "revoked": "Revoked",
+    "expired": "Expired"
+  },
+  "columns": {
+    "stt": "No.",
+    "shareType": "Share Type",
+    "shareId": "Share ID",
+    "fileName": "SVG File Name",
+    "fileId": "File ID",
+    "sharedBy": "Shared By",
+    "recipient": "Recipient Client",
+    "dealer": "Dealer",
+    "createdAt": "Shared Date",
+    "status": "Status",
+    "views": "Views",
+    "downloads": "Downloads",
+    "lastAccess": "Last Accessed",
+    "actions": "Actions",
+    "timestamp": "Timestamp",
+    "action": "Action",
+    "actor": "Actor",
+    "result": "Result",
+    "ip": "IP Address",
+    "reason": "Reason / Details",
+    "totalItems": "Total {{total}} records"
+  },
+  "actions": {
+    "detail": "Details",
+    "revoke": "Revoke",
+    "previewSvg": "Preview SVG",
+    "copyShareId": "Copy Share ID",
+    "copied": "Copied to clipboard",
+    "revokeTitle": "Revoke File Share",
+    "revokeConfirm": "Are you sure you want to revoke the share for file \"{{name}}\"?",
+    "revokeWarning": "Warning: Upon revocation, this Share ID will immediately lose access and all issued tokens will be invalidated. Original file will not be deleted.",
+    "revokeReason": "Revocation Reason (Optional)",
+    "revokeReasonPlaceholder": "Enter reason for revoking share (max 500 chars)...",
+    "cancel": "Cancel",
+    "confirmRevoke": "Confirm Revoke",
+    "revokeSuccess": "Share revoked successfully!",
+    "revokeFailed": "Failed to revoke share!",
+    "create": "Create Share",
+    "verify": "Verify",
+    "preview": "Preview",
+    "download": "Download",
+    "expire": "Expire"
+  },
+  "results": {
+    "SUCCESS": "Success",
+    "FAILED": "Failed"
+  },
+  "receivers": {
+    "multipleOrGuest": "Multiple / Guest"
+  },
+  "drawer": {
+    "title": "Share Details",
+    "fileInfo": "SVG File Information",
+    "shareInfo": "Share Information",
+    "accessStats": "Access Statistics",
+    "activityHistory": "Activity History (Timeline)",
+    "previewSvg": "Preview Drawing",
+    "uniqueClients": "Unique Clients",
+    "firstAccessedAt": "First Accessed",
+    "verifies": "Verifications",
+    "noHistory": "No activity recorded yet",
+    "revokedAt": "Revoked At",
+    "revokedBy": "Revoked By",
+    "revokeReason": "Revocation Reason",
+    "unlimited": "Unlimited",
+    "expiry": "Expiration",
+    "noExpiry": "No Expiration",
+    "noReason": "No reason specified"
+  },
+  "errors": {
+    "loadSharesFailed": "Failed to load share list",
+    "loadStatsFailed": "Failed to load statistics",
+    "loadHistoryFailed": "Failed to load activity history"
+  }
+}

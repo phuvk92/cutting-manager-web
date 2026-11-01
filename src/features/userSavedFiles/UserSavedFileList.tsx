@@ -15,6 +15,7 @@ import {
 import type { ColumnsType } from 'antd/es/table'
 import {
   SearchOutlined,
+  KeyOutlined,
   ReloadOutlined,
   EyeOutlined,
   DownloadOutlined,
@@ -44,6 +45,7 @@ import { userService } from '@/services/users/userService'
 import { UserSavedFileDetailDrawer } from './UserSavedFileDetailDrawer'
 import { UserSavedFilePreviewModal } from './UserSavedFilePreviewModal'
 import { UserSavedFileShareModal } from './UserSavedFileShareModal'
+import { AccessSharedFileModal } from './AccessSharedFileModal'
 import { useAuthStore } from '@/stores/authStore'
 import { formatBytes, normalizeSvgFilename } from '@/utils/formatters'
 import { extractErrorMessage } from '@/utils/error'
@@ -161,6 +163,7 @@ export const UserSavedFileList: React.FC = () => {
   const isUser = authUser?.role === 'USER'
 
   const [shareModalOpen, setShareModalOpen] = useState(false)
+  const [accessShareOpen, setAccessShareOpen] = useState(false)
   const [fileToShare, setFileToShare] = useState<UserSavedFile | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
   const [previewFileId, setPreviewFileId] = useState<number | null>(null)
@@ -771,6 +774,21 @@ export const UserSavedFileList: React.FC = () => {
               </button>
             )}
 
+            <Button
+              icon={<KeyOutlined />}
+              onClick={() => setAccessShareOpen(true)}
+              style={{
+                height: 32,
+                borderColor: '#4F46E5',
+                color: '#4F46E5',
+                fontFamily: FONT,
+                fontWeight: 500,
+                fontSize: 12,
+              }}
+            >
+              {t("clientShare.accessSharedFileBtn")}
+            </Button>
+
             <Tooltip title={t("table.refreshTooltip")}>
               <Button
                 icon={<ReloadOutlined />}
@@ -963,6 +981,12 @@ export const UserSavedFileList: React.FC = () => {
             setShareModalOpen(true)
           }
         } : undefined}
+      />
+
+      {/* Modal Truy Cập File Đã Chia Sẻ Cho Client B */}
+      <AccessSharedFileModal
+        open={accessShareOpen}
+        onClose={() => setAccessShareOpen(false)}
       />
 
       {/* Modal Chia Sẻ File SVG */}

@@ -13,6 +13,7 @@ const PartLibraryCategoriesPage = lazy(() => import('@/pages/PartLibraryCategori
 const SvgPage = lazy(() => import('@/pages/SvgPage').then(m => ({ default: m.SvgPage })))
 const UserSavedFilesPage = lazy(() => import('@/pages/UserSavedFilesPage').then(m => ({ default: m.UserSavedFilesPage })))
 const UsersPage = lazy(() => import('@/pages/UsersPage').then(m => ({ default: m.UsersPage })))
+const AdminSharesPage = lazy(() => import('@/pages/AdminSharesPage').then(m => ({ default: m.AdminSharesPage })))
 const AuditPage = lazy(() => import('@/pages/AuditPage').then(m => ({ default: m.AuditPage })))
 const DealersPage = lazy(() => import('@/pages/DealersPage').then(m => ({ default: m.DealersPage })))
 const SessionsPage = lazy(() => import('@/pages/SessionsPage').then(m => ({ default: m.SessionsPage })))
@@ -60,6 +61,7 @@ export const AppRoutes: React.FC = () => {
               <Route path="/svg" element={<SvgPage />} />
               <Route path="/bulk-upload" element={<BulkUploadPage />} />
               <Route path="/audit" element={<AuditPage />} />
+              <Route path="/admin/shares" element={<AdminSharesPage />} />
             </Route>
 
             <Route path="/forbidden" element={<ForbiddenPage />} />

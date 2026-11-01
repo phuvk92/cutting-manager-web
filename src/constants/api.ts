@@ -82,6 +82,22 @@ export const API_ENDPOINTS = {
   ADMIN_USER_FILE_REVOKE_SHARE: (id: number | string, userId: number | string) =>
     `/admin/user-files/${id}/shares/${userId}`,
 
+  // Client-to-Client SVG Shares (Internal API V2)
+  CLIENT_SHARES: '/internal/v2/shares',
+  CLIENT_SHARE_DETAIL: (shareId: string) => `/internal/v2/shares/${shareId}`,
+  CLIENT_SHARE_REVOKE: (shareId: string) => `/internal/v2/shares/${shareId}`,
+  CLIENT_SHARE_VERIFY: (shareId: string) => `/internal/v2/shares/${shareId}/verify`,
+  CLIENT_SHARE_PREVIEW: (shareId: string) => `/internal/v2/shares/${shareId}/preview`,
+  CLIENT_SHARE_DOWNLOAD: (shareId: string) => `/internal/v2/shares/${shareId}/download`,
+
+  // Admin Centralized Shares Management
+  ADMIN_SHARES: '/admin/shares',
+  ADMIN_SHARE_DETAIL: (shareId: string) => `/admin/shares/${shareId}`,
+  ADMIN_SHARE_HISTORY: (shareId: string) => `/admin/shares/${shareId}/history`,
+  ADMIN_SHARE_ACTIVITY_HISTORY: '/admin/shares/activity-history',
+  ADMIN_SHARE_STATISTICS: '/admin/shares/statistics',
+  ADMIN_SHARE_REVOKE: (shareId: string) => `/admin/shares/${shareId}/revoke`,
+
   // Dealers (ADMIN only)
   DEALERS_LIST: '/dealers',
   DEALERS_ALL: '/dealers/all',
