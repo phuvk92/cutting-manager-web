@@ -23,6 +23,8 @@ export interface User {
   expirationDate?: string | null
   /** Tài khoản đã hết hạn hay chưa */
   expired?: boolean
+  avatar?: string
+  lastLoginAt?: string
   createdAt: string
   partCategoryIds?: number[]
   updatedAt: string
@@ -113,4 +115,10 @@ export interface UserStats {
   admin?: number
   agent?: number
   user?: number
+}
+
+export interface UpdateProfileRequest {
+  fullName?: string
+  phone?: string
+  avatar?: string
 }

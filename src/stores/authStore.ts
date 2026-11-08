@@ -14,6 +14,7 @@ interface AuthState {
   login: (payload: LoginRequest) => Promise<void>
   logout: () => void
   fetchCurrentUser: () => Promise<void>
+  updateUserSummary: (data: Partial<UserSummary>) => void
   initAuth: () => Promise<void>
 }
 
@@ -89,12 +90,23 @@ export const useAuthStore = create<AuthState>((set, get) => {
           id: currentUser.id,
           username: currentUser.username,
           email: currentUser.email,
+          fullName: currentUser.fullName,
+          avatar: currentUser.avatar,
           role: currentUser.role,
         }
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userSummary))
         set({ user: userSummary, isAuthenticated: true })
       } catch {
         get().logout()
+      }
+    },
+
+    updateUserSummary: (data: Partial<UserSummary>) => {
+      const current = get().user
+      if (current) {
+        const updated = { ...current, ...data }
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(updated))
+        set({ user: updated })
       }
     },
 

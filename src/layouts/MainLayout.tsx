@@ -12,9 +12,9 @@ export const MainLayout: React.FC = () => {
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        background: '#F4F3F0',
+        background: '#F8FAFC',
         fontFamily: "'IBM Plex Sans', system-ui, sans-serif",
-        color: '#1B1B19',
+        color: '#111827',
         overflow: 'hidden',
       }}
     >
@@ -32,7 +32,7 @@ export const MainLayout: React.FC = () => {
             minWidth: 0,
             display: 'flex',
             flexDirection: 'column',
-            background: '#F4F3F0',
+            background: '#F8FAFC',
             overflowY: 'auto',
           }}
         >

@@ -6,9 +6,13 @@ import {
   ChangePasswordRequest,
   MessageResponse,
 } from '@/types/auth'
-import { User } from '@/types/user'
+import { User, UpdateProfileRequest } from '@/types/user'
 
 export const authService = {
+  updateProfile: async (payload: UpdateProfileRequest): Promise<User> => {
+    const response = await axiosClient.put<User>(API_ENDPOINTS.ME, payload)
+    return response.data
+  },
   login: async (payload: LoginRequest): Promise<AuthResponse> => {
     const response = await axiosClient.post<AuthResponse>(API_ENDPOINTS.LOGIN, payload)
     return response.data

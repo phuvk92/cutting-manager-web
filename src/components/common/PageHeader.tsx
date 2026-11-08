@@ -19,32 +19,32 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         flexWrap: 'wrap',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: '6px 12px',
-        padding: '12px 24px',
-        background: '#FBFBFA',
-        borderBottom: '1px solid #D8D7D2',
+        gap: '8px 16px',
+        padding: '14px 24px',
+        background: '#FFFFFF',
+        borderBottom: '1px solid #E5E7EB',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', flex: 1, minWidth: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', flex: 1, minWidth: 0 }}>
         <span
           style={{
-            width: 3,
-            height: 16,
-            background: '#7C3AED',
+            width: 3.5,
+            height: 18,
+            background: '#2563EB',
             borderRadius: 2,
             flex: 'none',
           }}
         />
-        <span style={{ font: "600 15px 'IBM Plex Sans', sans-serif", color: '#1B1B19', whiteSpace: 'nowrap' }}>
+        <span style={{ font: "600 16px 'IBM Plex Sans', sans-serif", color: '#111827', whiteSpace: 'nowrap', letterSpacing: '-0.01em' }}>
           {title}
         </span>
         {subtitle && (
-          <span style={{ font: "400 12px 'IBM Plex Sans', sans-serif", color: '#8A8983' }}>
+          <span style={{ font: "400 13px 'IBM Plex Sans', sans-serif", color: '#475569' }}>
             {subtitle}
           </span>
         )}
       </div>
-      {extra && <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>{extra}</div>}
+      {extra && <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>{extra}</div>}
     </div>
   )
 }

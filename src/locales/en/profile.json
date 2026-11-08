@@ -1,0 +1,100 @@
+{
+  "breadcrumb": {
+    "home": "Home",
+    "profile": "My Profile"
+  },
+  "header": {
+    "title": "My Profile & Account Settings",
+    "subtitle": "Manage identity details, interface preferences, and administrator account security"
+  },
+  "loading": "Loading profile details...",
+  "summary": {
+    "active": "Active",
+    "username": "Username",
+    "email": "Email",
+    "phone": "Phone",
+    "createdAt": "Created at",
+    "lastLogin": "Last login",
+    "justNow": "Just now",
+    "changeAvatar": "Change Photo",
+    "restoreOldAvatar": "Restore Previous Photo"
+  },
+  "tabs": {
+    "profile": "Personal Information",
+    "settings": "Account Settings",
+    "security": "Security"
+  },
+  "info": {
+    "intro": "The following personal information will be displayed on the top navigation bar and system audit logs.",
+    "fullName": "Display Name",
+    "fullNamePlaceholder": "Enter display name",
+    "fullNameExtra": "Full name of the administrator",
+    "phone": "Phone Number",
+    "phonePlaceholder": "e.g. +84 912 345 678",
+    "phoneExtra": "Emergency contact phone number",
+    "username": "Username (Read-only)",
+    "usernameExtra": "Fixed username, cannot be modified",
+    "email": "Account Email (Read-only)",
+    "emailExtra": "Email is centrally managed via Keycloak SSO",
+    "policyTitle": "Account Security Policy",
+    "policyDesc": "Email and Username are centrally managed and securely linked with SSO. Any request to update admin email must follow administrative security verification.",
+    "save": "Save Changes",
+    "cancel": "Cancel"
+  },
+  "settings": {
+    "displayTitle": "Display & Language Preferences",
+    "displayDesc": "Customize the display language and working timezone for the administrative console.",
+    "language": "Interface Language",
+    "languageDesc": "Primary working language",
+    "timezone": "System Timezone",
+    "timezoneDesc": "Standard timezone for data logging",
+    "notifTitle": "Notification Preferences",
+    "notifDesc": "Manage important email notifications sent to administrator.",
+    "notifSecurity": "Security Alerts",
+    "notifSecurityDesc": "Alerts upon detecting unrecognized sign-ins or password changes",
+    "notifShares": "SVG Share Notifications",
+    "notifSharesDesc": "Notifications on new file shares or revoked permissions",
+    "notifDealers": "Dealer Management Alerts",
+    "notifDealersDesc": "Alerts when dealers are suspended or cutter accounts expire",
+    "save": "Save Settings"
+  },
+  "security": {
+    "changePasswordTitle": "Change Account Password",
+    "changePasswordDesc": "To ensure security, use a strong password with at least 8 characters, combining uppercase, lowercase, numbers, and special symbols.",
+    "currentPassword": "Current Password",
+    "currentPasswordPlaceholder": "Enter your current password",
+    "newPassword": "New Password",
+    "newPasswordPlaceholder": "New password",
+    "confirmPassword": "Confirm New Password",
+    "confirmPasswordPlaceholder": "Re-enter new password",
+    "updatePassword": "Update Password",
+    "twoFactorTitle": "Two-Factor Authentication (2FA - TOTP)",
+    "twoFactorNotConfigured": "TOTP Not Configured",
+    "twoFactorDesc": "Protect your administrator account with a 6-digit code from Google Authenticator or Microsoft Authenticator on every login.",
+    "ssoPolicyTitle": "SSO Policy & Keycloak Authentication",
+    "ssoPolicyDesc": "2FA is managed centrally in the Keycloak cutting Realm. When enforced by Realm policy, users scan a QR code and securely store Recovery Codes.",
+    "sessionsTitle": "Active Sessions & Devices",
+    "viewAllSessions": "View all system sessions →",
+    "sessionsDesc": "Information about the current browser session accessing the Admin Web.",
+    "currentSession": "Web Browser (Current Session)",
+    "currentDevice": "This Device",
+    "activeNow": "Active now"
+  },
+  "messages": {
+    "profileSuccess": "Personal profile updated successfully!",
+    "profileError": "Failed to update profile.",
+    "settingsSuccess": "Account settings saved successfully!",
+    "settingsError": "Failed to save settings.",
+    "passwordSuccess": "Password changed successfully! Please keep your new password secure.",
+    "passwordError": "Failed to change password. Please check your current password.",
+    "passwordMismatch": "Confirmation password does not match!",
+    "currentPasswordRequired": "Please enter your current password",
+    "newPasswordRequired": "Please enter your new password",
+    "newPasswordMin": "Minimum 8 characters",
+    "newPasswordPattern": "Must contain uppercase, lowercase, numbers, and special symbols",
+    "confirmPasswordRequired": "Please confirm your new password",
+    "avatarTypeInvalid": "Only PNG, JPG, WEBP, or GIF image files are accepted.",
+    "avatarSizeExceeded": "Avatar file size must not exceed 2MB.",
+    "loadProfileError": "Failed to load profile details."
+  }
+}

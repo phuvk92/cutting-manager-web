@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/authStore'
 
 const LoginPage = lazy(() => import('@/pages/LoginPage').then(m => ({ default: m.LoginPage })))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage').then(m => ({ default: m.DashboardPage })))
+const ProfilePage = lazy(() => import('@/pages/ProfilePage').then(m => ({ default: m.ProfilePage })))
 const CategoriesPage = lazy(() => import('@/pages/CategoriesPage').then(m => ({ default: m.CategoriesPage })))
 const PartLibraryCategoriesPage = lazy(() => import('@/pages/PartLibraryCategoriesPage').then(m => ({ default: m.PartLibraryCategoriesPage })))
 const SvgPage = lazy(() => import('@/pages/SvgPage').then(m => ({ default: m.SvgPage })))
@@ -40,6 +41,7 @@ export const AppRoutes: React.FC = () => {
           <Route element={<MainLayout />}>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
 
             {/* Admin, Agent, and User routes */}
             <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'AGENT', 'USER']} />}>

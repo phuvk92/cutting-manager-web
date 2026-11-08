@@ -1,0 +1,100 @@
+{
+  "breadcrumb": {
+    "home": "Trang chủ",
+    "profile": "Hồ sơ cá nhân"
+  },
+  "header": {
+    "title": "Hồ sơ cá nhân & Cài đặt tài khoản",
+    "subtitle": "Quản lý thông tin định danh, tùy chọn giao diện và cấu hình bảo mật tài khoản quản trị viên"
+  },
+  "loading": "Đang tải dữ liệu hồ sơ...",
+  "summary": {
+    "active": "Đang hoạt động",
+    "username": "Username",
+    "email": "Email",
+    "phone": "SĐT",
+    "createdAt": "Ngày tạo",
+    "lastLogin": "Đăng nhập gần nhất",
+    "justNow": "Vừa đăng nhập",
+    "changeAvatar": "Thay đổi ảnh",
+    "restoreOldAvatar": "Khôi phục ảnh cũ"
+  },
+  "tabs": {
+    "profile": "Thông tin cá nhân",
+    "settings": "Cài đặt tài khoản",
+    "security": "Bảo mật tài khoản"
+  },
+  "info": {
+    "intro": "Các thông tin cá nhân dưới đây sẽ hiển thị trên thanh điều hướng và nhật ký hoạt động hệ thống.",
+    "fullName": "Tên hiển thị",
+    "fullNamePlaceholder": "Nhập tên hiển thị",
+    "fullNameExtra": "Tên đầy đủ của quản trị viên",
+    "phone": "Số điện thoại",
+    "phonePlaceholder": "Ví dụ: 0912345678",
+    "phoneExtra": "Số điện thoại liên hệ khẩn cấp",
+    "username": "Tên đăng nhập (Read-only)",
+    "usernameExtra": "Tên đăng nhập cố định, không thể chỉnh sửa",
+    "email": "Email tài khoản (Read-only)",
+    "emailExtra": "Email được quản lý tập trung qua Keycloak SSO",
+    "policyTitle": "Chính sách bảo mật tài khoản",
+    "policyDesc": "Email và Tên đăng nhập được quản lý tập trung và liên kết bảo mật với hệ thống SSO. Mọi yêu cầu thay đổi email quản trị cần được phê duyệt qua quy trình bảo mật.",
+    "save": "Lưu thay đổi",
+    "cancel": "Hủy"
+  },
+  "settings": {
+    "displayTitle": "Tùy chọn hiển thị & Ngôn ngữ",
+    "displayDesc": "Tùy chỉnh ngôn ngữ hiển thị và múi giờ làm việc của hệ thống quản trị.",
+    "language": "Ngôn ngữ giao diện",
+    "languageDesc": "Ngôn ngữ làm việc chính",
+    "timezone": "Múi giờ hệ thống",
+    "timezoneDesc": "Chuẩn múi giờ lưu trữ dữ liệu",
+    "notifTitle": "Tùy chọn thông báo",
+    "notifDesc": "Quản lý các thông báo quan trọng được gửi tới email quản trị viên.",
+    "notifSecurity": "Cảnh báo bảo mật tài khoản",
+    "notifSecurityDesc": "Thông báo khi phát hiện đăng nhập lạ hoặc đổi mật khẩu",
+    "notifShares": "Thông báo chia sẻ file SVG",
+    "notifSharesDesc": "Thông báo khi có yêu cầu chia sẻ hoặc lượt thu hồi mới",
+    "notifDealers": "Cảnh báo quản lý đại lý",
+    "notifDealersDesc": "Thông báo khi đại lý tạm khóa hoặc tài khoản thợ hết hạn",
+    "save": "Lưu cài đặt"
+  },
+  "security": {
+    "changePasswordTitle": "Đổi mật khẩu tài khoản",
+    "changePasswordDesc": "Để đảm bảo an toàn, hãy sử dụng mật khẩu mạnh tối thiểu 8 ký tự, kết hợp chữ hoa, chữ thường, số và ký tự đặc biệt.",
+    "currentPassword": "Mật khẩu hiện tại",
+    "currentPasswordPlaceholder": "Nhập mật khẩu hiện tại của bạn",
+    "newPassword": "Mật khẩu mới",
+    "newPasswordPlaceholder": "Mật khẩu mới",
+    "confirmPassword": "Xác nhận mật khẩu mới",
+    "confirmPasswordPlaceholder": "Nhập lại mật khẩu mới",
+    "updatePassword": "Cập nhật mật khẩu",
+    "twoFactorTitle": "Xác thực hai lớp (2FA - TOTP)",
+    "twoFactorNotConfigured": "Chưa cấu hình TOTP",
+    "twoFactorDesc": "Bảo vệ tài khoản quản trị bằng mã xác thực 6 chữ số từ Google Authenticator hoặc Microsoft Authenticator mỗi khi đăng nhập.",
+    "ssoPolicyTitle": "Chính sách SSO & Xác thực Keycloak",
+    "ssoPolicyDesc": "Tính năng 2FA được quản lý tập trung trên Keycloak Realm cutting. Khi kích hoạt bắt buộc tại chính sách Realm, người dùng sẽ quét mã QR và lưu mã dự phòng (Recovery Codes) an toàn.",
+    "sessionsTitle": "Phiên đăng nhập & Thiết bị",
+    "viewAllSessions": "Xem tất cả phiên hệ thống →",
+    "sessionsDesc": "Thông tin phiên trình duyệt hiện tại đang truy cập trang quản trị Admin Web.",
+    "currentSession": "Trình duyệt Web (Phiên hiện tại)",
+    "currentDevice": "Thiết bị này",
+    "activeNow": "Hoạt động trực tiếp"
+  },
+  "messages": {
+    "profileSuccess": "Cập nhật hồ sơ cá nhân thành công!",
+    "profileError": "Lỗi khi cập nhật hồ sơ.",
+    "settingsSuccess": "Cài đặt tài khoản đã được lưu thành công!",
+    "settingsError": "Không thể lưu cài đặt.",
+    "passwordSuccess": "Đổi mật khẩu thành công! Vui lòng bảo mật mật khẩu mới.",
+    "passwordError": "Đổi mật khẩu không thành công. Vui lòng kiểm tra lại mật khẩu hiện tại.",
+    "passwordMismatch": "Mật khẩu xác nhận không khớp!",
+    "currentPasswordRequired": "Vui lòng nhập mật khẩu hiện tại",
+    "newPasswordRequired": "Vui lòng nhập mật khẩu mới",
+    "newPasswordMin": "Tối thiểu 8 ký tự",
+    "newPasswordPattern": "Cần chữ hoa, chữ thường, số và ký tự đặc biệt",
+    "confirmPasswordRequired": "Vui lòng xác nhận mật khẩu mới",
+    "avatarTypeInvalid": "Chỉ chấp nhận file ảnh định dạng PNG, JPG, WEBP hoặc GIF.",
+    "avatarSizeExceeded": "Kích thước ảnh đại diện không được vượt quá 2MB.",
+    "loadProfileError": "Không thể tải thông tin hồ sơ."
+  }
+}

@@ -1,5 +1,42 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
+:root {
+  /* Modern Minimalist Dashboard — Clean White UI Tokens */
+  --bg-main: #FFFFFF;
+  --bg-sub: #F8FAFC;
+  --sidebar-bg: #FFFFFF;
+  --card-bg: #FFFFFF;
+  
+  --text-main: #111827;
+  --text-sub: #475569;
+  --text-muted: #64748B;
+  
+  --border-color: #E5E7EB;
+  --border-subtle: #F1F5F9;
+  
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-light: #EFF6FF;
+  
+  --hover-bg: #F1F5F9;
+  --success: #16A34A;
+  --warning: #D97706;
+  --error: #DC2626;
+
+  /* Global theme variables */
+  --page: #F8FAFC;
+  --panel: #FFFFFF;
+  --card: #FFFFFF;
+  --card-line: #E5E7EB;
+  --input: #FFFFFF;
+  --input-line: #E5E7EB;
+  --input-line-hover: #CBD5E1;
+  --text: #111827;
+  --muted: #475569;
+  --placeholder: #94A3B8;
+  --icon: #64748B;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -10,14 +47,16 @@ html, body {
   margin: 0;
   padding: 0;
   font-family: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: #17161A;
-  color: #F4F3F0;
+  background-color: var(--page);
+  color: var(--text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
 }
 
 #root {
   width: 100%;
+  height: 100%;
   min-height: 100vh;
   margin: 0;
   padding: 0;
@@ -25,105 +64,188 @@ html, body {
   flex-direction: column;
 }
 
-/* ══════════════════════════════════════════════════════════════════
-   LOGIN PAGE SPECIFIC STYLES (EXACTLY MATCHING Login.dc.html)
-   ══════════════════════════════════════════════════════════════════ */
-.login-page a {
-  color: #B79CF5 !important;
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-
-.login-page a:hover {
-  color: #D2C1FA !important;
-}
-
-.login-page ::selection {
-  background: #4A2E8A !important;
-  color: #FFFFFF !important;
-}
-
-.login-card-container input::placeholder {
-  color: #7C7A85 !important;
-}
-
-/* Fix browser autofill dark theme on inputs in login */
-.login-card-container input:-webkit-autofill,
-.login-card-container input:-webkit-autofill:hover,
-.login-card-container input:-webkit-autofill:focus,
-.login-card-container input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 30px #232228 inset !important;
-  -webkit-text-fill-color: #F4F3F0 !important;
-  caret-color: #F4F3F0 !important;
-  transition: background-color 5000s ease-in-out 0s;
-}
-
-@media (max-width: 900px) {
-  .login-hero-container {
-    display: none !important;
-  }
-  .login-card-container {
-    width: 100% !important;
-    max-width: 480px;
-    margin: 0 auto;
-    border-left: none !important;
-    padding: 24px !important;
-  }
+::selection {
+  background: rgba(37, 99, 235, 0.2) !important;
+  color: #111827 !important;
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   ADMIN PORTAL SPECIFIC STYLES (EXACTLY MATCHING AdminPoc.html)
+   CLEAN LIGHT SCROLLBAR
    ══════════════════════════════════════════════════════════════════ */
-.pcut-admin-layout {
-  background-color: #F4F3F0;
-  color: #1B1B19;
-}
-
-.pcut-admin-layout a {
-  color: #6C3BD6;
-  text-decoration: none;
-  transition: color 0.2s;
-}
-
-.pcut-admin-layout a:hover {
-  color: #55299F;
-}
-
-.pcut-admin-layout ::selection {
-  background: #DDD2FA;
-  color: #1B1B19;
-}
-
-.pcut-admin-layout input::placeholder {
-  color: #A3A29C;
-}
-
-/* Custom scrollbars matching AdminPoc */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F4F3F0;
+  background: #F8FAFC;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D8D7D2;
+  background: #CBD5E1;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #B9B8B2;
+  background: #94A3B8;
 }
 
-/* Admin Menu and Table Hover effects */
+/* ══════════════════════════════════════════════════════════════════
+   PCUT ADMIN CLEAN LIGHT LAYOUT & THEME STYLES
+   ══════════════════════════════════════════════════════════════════ */
+.pcut-admin-layout {
+  background-color: var(--page);
+  color: var(--text);
+}
+
+.pcut-admin-layout a {
+  color: var(--primary);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.pcut-admin-layout a:hover {
+  color: var(--primary-hover);
+}
+
+.pcut-admin-layout input::placeholder {
+  color: var(--placeholder);
+}
+
+/* Sidebar navigation menu items */
+.pcut-menu-item {
+  transition: all 0.15s ease-in-out;
+  color: var(--text-sub) !important;
+}
 .pcut-menu-item:hover {
-  background: #F1F0EC !important;
+  background: var(--hover-bg) !important;
+  color: var(--text-main) !important;
 }
-.pcut-menu-item-active {
-  background: #F1EDFC !important;
-  border-left: 3px solid #7C3AED !important;
-  color: #5B2BB0 !important;
+.pcut-menu-item:hover span {
+  color: var(--text-main) !important;
+}
+.pcut-menu-item:hover svg path {
+  stroke: var(--text-main) !important;
 }
 
+.pcut-menu-item-active {
+  background: var(--primary-light) !important;
+  border-left: 3px solid var(--primary) !important;
+  color: var(--primary) !important;
+  font-weight: 600 !important;
+}
+.pcut-menu-item-active span {
+  color: var(--primary) !important;
+}
+.pcut-menu-item-active svg path {
+  stroke: var(--primary) !important;
+}
+
+/* Table rows */
+.pcut-table-row {
+  transition: background-color 0.15s ease;
+}
 .pcut-table-row:hover {
-  background-color: #F6F4FD !important;
+  background-color: #F8FAFC !important;
+}
+
+/* Buttons */
+.pcut-btn-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  color: #FFFFFF;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  background: var(--primary);
+  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.pcut-btn-cta:hover {
+  background: var(--primary-hover);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  transform: translateY(-1px);
+}
+.pcut-btn-cta:active {
+  transform: translateY(0);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   RESPONSIVE DASHBOARD & LAYOUT STYLES
+   ══════════════════════════════════════════════════════════════════ */
+.pcut-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 1200px) {
+  .pcut-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .pcut-metric-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pcut-chart-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.2fr);
+  gap: 16px;
+}
+@media (max-width: 1100px) {
+  .pcut-chart-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pcut-dual-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+@media (max-width: 1100px) {
+  .pcut-dual-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pcut-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.pcut-table-scroll > div {
+  min-width: 680px;
+}
+
+@media (max-width: 992px) {
+  .pcut-desktop-sidebar {
+    display: none !important;
+  }
+  .pcut-mobile-menu-btn {
+    display: flex !important;
+  }
+}
+
+@media (min-width: 993px) {
+  .pcut-mobile-menu-btn {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .pcut-header-search {
+    display: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .pcut-header-badge {
+    display: none !important;
+  }
 }

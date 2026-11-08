@@ -7,12 +7,12 @@ export const DashboardPage: React.FC = () => {
   const { t } = useTranslation(['dashboard'])
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, background: '#F8FAFC', minHeight: '100%' }}>
       <PageHeader
         title={t('title')}
         subtitle={t('subtitle')}
       />
-      <div style={{ padding: '16px 24px', flex: 1 }}>
+      <div style={{ padding: '20px 24px', flex: 1 }}>
         <DashboardOverview />
       </div>
     </div>

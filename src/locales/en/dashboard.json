@@ -97,6 +97,19 @@
     "viewAll": "View All",
     "emptyRecent": "No SVG files found.",
     "tooltipPreview": "Preview SVG",
-    "tooltipDownload": "Download SVG"
+    "tooltipDownload": "Download SVG",
+    "diskStorage": "Disk storage space",
+    "topDealersMonth": "Top dealers this month",
+    "recentSvgs": "Recent SVG files",
+    "colDealer": "Dealer",
+    "colCuts": "Cuts",
+    "colError": "Error rate",
+    "colFilm": "Film used",
+    "colFile": "Pattern file",
+    "colSize": "Size",
+    "colUploader": "Uploaded by",
+    "colCreatedAt": "Created at",
+    "colActions": "Actions",
+    "noSvgFiles": "No SVG files in system."
   }
 }

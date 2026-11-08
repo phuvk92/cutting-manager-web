@@ -27,6 +27,10 @@
   "userMenu": {
     "internal": "Internal",
     "changePassword": "Change Password",
-    "logout": "Log Out"
+    "logout": "Log Out",
+    "profile": "My Profile",
+    "settings": "Account Settings",
+    "security": "Security",
+    "activeStatus": "Active"
   }
 }

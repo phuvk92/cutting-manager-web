@@ -4,6 +4,8 @@ export interface UserSummary {
   id: number
   username: string
   email: string
+  fullName?: string
+  avatar?: string
   role: Role
   dealerId?: number
   dealerName?: string

@@ -97,6 +97,19 @@
     "viewAll": "Xem tất cả",
     "emptyRecent": "Chưa có file SVG nào.",
     "tooltipPreview": "Xem trước SVG",
-    "tooltipDownload": "Tải file SVG"
+    "tooltipDownload": "Tải file SVG",
+    "diskStorage": "Dung lượng ổ đĩa lưu trữ",
+    "topDealersMonth": "Đại lý tiêu biểu trong tháng",
+    "recentSvgs": "File SVG gần đây",
+    "colDealer": "Đại lý",
+    "colCuts": "Lượt cắt",
+    "colError": "Tỷ lệ lỗi",
+    "colFilm": "Phim tiêu hao",
+    "colFile": "File mẫu",
+    "colSize": "Dung lượng",
+    "colUploader": "Người tải",
+    "colCreatedAt": "Thời gian tạo",
+    "colActions": "Thao tác",
+    "noSvgFiles": "Chưa có file SVG nào trong hệ thống."
   }
 }

@@ -27,6 +27,10 @@
   "userMenu": {
     "internal": "Nội bộ",
     "changePassword": "Đổi mật khẩu",
-    "logout": "Đăng xuất"
+    "logout": "Đăng xuất",
+    "profile": "Hồ sơ cá nhân",
+    "settings": "Cài đặt tài khoản",
+    "security": "Bảo mật tài khoản",
+    "activeStatus": "Đang hoạt động"
   }
 }
