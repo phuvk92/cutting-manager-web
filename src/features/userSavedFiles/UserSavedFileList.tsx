@@ -11,6 +11,7 @@ import {
   message,
   Typography,
   Tag,
+  Spin,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
@@ -57,7 +58,7 @@ const { Text } = Typography
 const FONT = "'IBM Plex Sans', sans-serif"
 const MONO = "'IBM Plex Mono', monospace"
 
-/** Ảnh xem trước thu nhỏ của file SVG */
+/** Ảnh xem trước thu nhỏ của file SVG / JPG — tỷ lệ chuẩn 50×80 px */
 const FileThumb: React.FC<{ fileId: number; title: string; canPreview?: boolean; onClick?: () => void }> = ({
   fileId,
   title,
@@ -65,34 +66,56 @@ const FileThumb: React.FC<{ fileId: number; title: string; canPreview?: boolean;
   onClick,
 }) => {
   const [blob, setBlob] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
+  const [imgFailed, setImgFailed] = useState(false)
 
   useEffect(() => {
-    if (!canPreview) return
+    if (!canPreview) {
+      setLoading(false)
+      return
+    }
     let active = true
+    let currentUrl: string | null = null
     setBlob(null)
+    setLoading(true)
     setFailed(false)
+    setImgFailed(false)
+
     userSavedFileService
       .getPreviewBlobUrl(fileId)
       .then(u => {
-        if (active) setBlob(u)
+        if (active) {
+          currentUrl = u
+          setBlob(u)
+          setLoading(false)
+        } else {
+          URL.revokeObjectURL(u)
+        }
       })
       .catch(() => {
-        if (active) setFailed(true)
+        if (active) {
+          setFailed(true)
+          setLoading(false)
+        }
       })
+
     return () => {
       active = false
+      if (currentUrl) {
+        URL.revokeObjectURL(currentUrl)
+      }
     }
-  }, [fileId])
+  }, [fileId, canPreview])
 
   return (
-    <Tooltip title={canPreview ? "Nhấn để xem trước bản vẽ" : title}>
+    <Tooltip title={canPreview ? `Nhấn để xem trước: ${title}` : title}>
       <span
         onClick={canPreview ? onClick : undefined}
         style={{
-          width: 44,
-          height: 34,
-          border: '1px solid #E4E3DE',
+          width: 50,
+          height: 80,
+          border: '1px solid #E2E8F0',
           borderRadius: 4,
           background: '#FFFFFF',
           display: 'inline-flex',
@@ -101,17 +124,48 @@ const FileThumb: React.FC<{ fileId: number; title: string; canPreview?: boolean;
           overflow: 'hidden',
           cursor: canPreview ? 'pointer' : 'default',
           flexShrink: 0,
-          transition: 'all 0.15s ease',
+          boxSizing: 'border-box',
+          transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
         }}
       >
-        {blob && !failed ? (
-          <img
-            src={blob}
-            alt={title}
-            style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
-          />
+        {loading ? (
+          <Spin size="small" />
+        ) : blob && !failed ? (
+          !imgFailed ? (
+            <img
+              src={blob}
+              alt={title}
+              loading="lazy"
+              decoding="async"
+              style={{
+                maxWidth: '100%',
+                maxHeight: '100%',
+                width: 'auto',
+                height: 'auto',
+                objectFit: 'contain',
+                display: 'block',
+                margin: 'auto',
+              }}
+              onError={() => setImgFailed(true)}
+            />
+          ) : (
+            <object
+              data={blob}
+              type="image/svg+xml"
+              style={{
+                maxWidth: '100%',
+                maxHeight: '100%',
+                width: 'auto',
+                height: 'auto',
+                objectFit: 'contain',
+                display: 'block',
+                pointerEvents: 'none',
+              }}
+              aria-label={title || 'SVG'}
+            />
+          )
         ) : (
-          <FileImageOutlined style={{ color: '#C9C8C3', fontSize: 16 }} />
+          <FileImageOutlined style={{ color: '#C9C8C3', fontSize: 20 }} />
         )}
       </span>
     </Tooltip>
@@ -376,7 +430,7 @@ export const UserSavedFileList: React.FC = () => {
       title: t('table.fileName'),
       dataIndex: 'fileName',
       key: 'fileName',
-      width: 250,
+      width: 280,
       render: (text: string, record: UserSavedFile) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <FileThumb

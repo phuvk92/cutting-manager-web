@@ -65,10 +65,10 @@ const FileThumb: React.FC<FileThumbProps> = ({ fileId, thumbnailUrl, title, onCl
           try {
             u = await svgService.getThumbnailBlobUrl(thumbnailUrl)
           } catch {
-            u = await svgService.getPreviewBlobUrl(fileId)
+            u = await svgService.getPreviewBlobUrl(fileId, 'raw')
           }
         } else {
-          u = await svgService.getPreviewBlobUrl(fileId)
+          u = await svgService.getPreviewBlobUrl(fileId, 'raw')
         }
 
         if (active) {
@@ -101,11 +101,11 @@ const FileThumb: React.FC<FileThumbProps> = ({ fileId, thumbnailUrl, title, onCl
       onClick={onClick}
       title={title ? `Nhấn để xem trước: ${title}` : 'Nhấn để xem trước bản vẽ'}
       style={{
-        width: 48,
-        height: 34,
-        border: '1px solid #E4E3DE',
+        width: 50,
+        height: 80,
+        border: '1px solid #E2E8F0',
         borderRadius: 4,
-        background: '#FFF',
+        background: '#FFFFFF',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -113,6 +113,8 @@ const FileThumb: React.FC<FileThumbProps> = ({ fileId, thumbnailUrl, title, onCl
         cursor: onClick ? 'pointer' : 'default',
         position: 'relative',
         flexShrink: 0,
+        boxSizing: 'border-box',
+        transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
       }}
     >
       {loading ? (
@@ -122,19 +124,38 @@ const FileThumb: React.FC<FileThumbProps> = ({ fileId, thumbnailUrl, title, onCl
           <img
             src={blob}
             alt={title || ''}
-            style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', pointerEvents: 'none' }}
+            loading="lazy"
+            decoding="async"
+            style={{
+              maxWidth: '100%',
+              maxHeight: '100%',
+              width: 'auto',
+              height: 'auto',
+              objectFit: 'contain',
+              display: 'block',
+              margin: 'auto',
+              pointerEvents: 'none',
+            }}
             onError={() => setImgFailed(true)}
           />
         ) : (
           <object
             data={blob}
             type="image/svg+xml"
-            style={{ maxWidth: '100%', maxHeight: '100%', pointerEvents: 'none' }}
+            style={{
+              maxWidth: '100%',
+              maxHeight: '100%',
+              width: 'auto',
+              height: 'auto',
+              objectFit: 'contain',
+              display: 'block',
+              pointerEvents: 'none',
+            }}
             aria-label={title || 'SVG'}
           />
         )
       ) : (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9C8C3" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C9C8C3" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <rect x="3.5" y="4" width="17" height="16" rx="2" />
           <circle cx="9" cy="10" r="1.6" />
           <path d="M20 15.5 15.5 11 6.5 20" />
@@ -324,7 +345,7 @@ export const SvgList: React.FC = () => {
     { label: t('stats.unlinked'), value: stats?.unlinked, color: '#B4741E' },
   ]
 
-  const gridCols = '44px 56px minmax(0, 1.2fr) 100px minmax(0, 1.6fr) 56px 92px 88px 64px'
+  const gridCols = '44px 60px minmax(0, 1.2fr) 100px minmax(0, 1.6fr) 56px 92px 88px 64px'
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>

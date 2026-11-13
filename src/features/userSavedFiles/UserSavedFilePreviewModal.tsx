@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Modal, Button, Space, Spin, Alert, Empty, Tooltip } from 'antd'
+import { Modal, Button, Space, Spin, Alert, Tooltip } from 'antd'
 import {
   DownloadOutlined,
   FileImageOutlined,
@@ -29,6 +29,7 @@ export const UserSavedFilePreviewModal: React.FC<UserSavedFilePreviewModalProps>
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [scale, setScale] = useState(1)
+  const [objectFailed, setObjectFailed] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -38,6 +39,7 @@ export const UserSavedFilePreviewModal: React.FC<UserSavedFilePreviewModalProps>
       setLoading(true)
       setError(null)
       setScale(1)
+      setObjectFailed(false)
       userSavedFileService
         .getPreviewBlobUrl(fileId)
         .then(url => {
@@ -60,6 +62,7 @@ export const UserSavedFilePreviewModal: React.FC<UserSavedFilePreviewModalProps>
       setError(null)
       setLoading(false)
       setScale(1)
+      setObjectFailed(false)
     }
 
     return () => {
@@ -77,6 +80,7 @@ export const UserSavedFilePreviewModal: React.FC<UserSavedFilePreviewModalProps>
   const handleResetZoom = () => setScale(1)
 
   const modalTitle = title || t('preview.defaultTitle', { id: fileId })
+  const isRaster = title ? /\.(jpe?g|png|webp|gif|bmp)$/i.test(title) : false
 
   return (
     <Modal
@@ -115,7 +119,10 @@ export const UserSavedFilePreviewModal: React.FC<UserSavedFilePreviewModalProps>
         </div>
       }
       open={open}
-      onCancel={onClose}
+      onCancel={() => {
+        setScale(1)
+        onClose()
+      }}
       width={typeof window !== 'undefined' && window.innerWidth < 880 ? '96vw' : 840}
       style={{ top: 20 }}
       footer={
@@ -130,7 +137,12 @@ export const UserSavedFilePreviewModal: React.FC<UserSavedFilePreviewModalProps>
           >
             {t('preview.download')}
           </Button>
-          <Button onClick={onClose}>{t('preview.close')}</Button>
+          <Button onClick={() => {
+            setScale(1)
+            onClose()
+          }}>
+            {t('preview.close')}
+          </Button>
         </Space>
       }
       destroyOnHidden
@@ -156,21 +168,50 @@ export const UserSavedFilePreviewModal: React.FC<UserSavedFilePreviewModalProps>
         )}
         {!loading && !error && blobUrl && (
           <div className="saved-files-preview-box">
-            <object
-              data={blobUrl}
-              type="image/svg+xml"
-              style={{
-                maxWidth: `${scale * 100}%`,
-                maxHeight: `${scale * 100}%`,
-                transform: `scale(${scale})`,
-                transformOrigin: 'center center',
-                transition: 'transform 0.15s ease',
-                objectFit: 'contain',
-              }}
-              aria-label="SVG Preview"
-            >
-              <Empty description={t('preview.browserNotSupported')} />
-            </object>
+            {isRaster || objectFailed ? (
+              <img
+                src={blobUrl}
+                alt={modalTitle}
+                style={{
+                  maxWidth: `${scale * 100}%`,
+                  maxHeight: `${scale * 100}%`,
+                  transform: `scale(${scale})`,
+                  transformOrigin: 'center center',
+                  transition: 'transform 0.15s ease',
+                  objectFit: 'contain',
+                  display: 'block',
+                  margin: 'auto',
+                }}
+                onError={() => setObjectFailed(true)}
+              />
+            ) : (
+              <object
+                data={blobUrl}
+                type="image/svg+xml"
+                onError={() => setObjectFailed(true)}
+                style={{
+                  maxWidth: `${scale * 100}%`,
+                  maxHeight: `${scale * 100}%`,
+                  transform: `scale(${scale})`,
+                  transformOrigin: 'center center',
+                  transition: 'transform 0.15s ease',
+                  objectFit: 'contain',
+                }}
+                aria-label="SVG Preview"
+              >
+                <img
+                  src={blobUrl}
+                  alt={modalTitle}
+                  style={{
+                    maxWidth: `${scale * 100}%`,
+                    maxHeight: `${scale * 100}%`,
+                    transform: `scale(${scale})`,
+                    transformOrigin: 'center center',
+                    objectFit: 'contain',
+                  }}
+                />
+              </object>
+            )}
           </div>
         )}
       </div>

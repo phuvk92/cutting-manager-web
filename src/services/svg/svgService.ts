@@ -19,9 +19,10 @@ export const svgService = {
       params: layout ? { layout } : undefined,
       responseType: 'blob',
     })
-    const blob = response.data.type === 'image/svg+xml'
+    const contentType = response.data.type || response.headers?.['content-type'] || 'image/svg+xml'
+    const blob = response.data.type
       ? response.data
-      : new Blob([response.data], { type: 'image/svg+xml' })
+      : new Blob([response.data], { type: String(contentType) })
     return URL.createObjectURL(blob)
   },
 
@@ -39,7 +40,8 @@ export const svgService = {
       responseType: 'blob',
     })
 
-    const blob = new Blob([response.data], { type: 'image/svg+xml' })
+    const contentType = response.data.type || response.headers?.['content-type'] || 'image/svg+xml'
+    const blob = response.data.type ? response.data : new Blob([response.data], { type: String(contentType) })
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url

@@ -297,6 +297,8 @@ export const PartFileFormModal: React.FC<PartFileFormModalProps> = ({
   const [thumbPreview, setThumbPreview] = useState<string | null>(null)
   const [previewLoading, setPreviewLoading] = useState(false)
   const [imgFailed, setImgFailed] = useState(false)
+  // Mặc định xem trước là File chưa xếp (raw)
+  const [previewSource, setPreviewSource] = useState<'raw' | 'nested'>('raw')
   const [widthChoice, setWidthChoice] = useState<WidthChoice>(FORM_DEFAULT_FILM_WIDTH_MM)
   const [widthCustom, setWidthCustom] = useState('')
   const [cutLength, setCutLength] = useState(String(DEFAULT_CUT_AREA_LENGTH_MM))
@@ -332,6 +334,7 @@ export const PartFileFormModal: React.FC<PartFileFormModalProps> = ({
     setFileError(null)
     setThumbnail(null)
     setThumbPreview(null)
+    setPreviewSource('raw')
     setSaving(false)
     setNodeDialog(null)
     if (editing) {
@@ -397,10 +400,12 @@ export const PartFileFormModal: React.FC<PartFileFormModalProps> = ({
       }
     }
 
-    // 2. Người dùng chọn file SVG mới (nestedFile hoặc rawFile)
-    const newSvg = (!removeNested && nestedFile) || (!removeRaw && rawFile)
-    if (newSvg) {
-      const url = createSvgBlobUrl(newSvg)
+    // 2. Người dùng chọn file SVG mới — mặc định lấy File chưa xếp (rawFile) nếu có
+    const preferredSvg = previewSource === 'raw'
+      ? (!removeRaw && rawFile) || (!removeNested && nestedFile)
+      : (!removeNested && nestedFile) || (!removeRaw && rawFile)
+    if (preferredSvg) {
+      const url = createSvgBlobUrl(preferredSvg)
       currentBlobUrl = url
       setThumbPreview(url)
       setPreviewLoading(false)
@@ -409,7 +414,7 @@ export const PartFileFormModal: React.FC<PartFileFormModalProps> = ({
       }
     }
 
-    // 3. Chế độ sửa: tải file SVG hiện có từ server (hoặc thumbnailUrl nếu có)
+    // 3. Chế độ sửa: tải file SVG hiện có từ server (hoặc thumbnailUrl nếu có) — mặc định bản chưa xếp (raw)
     if (open && isEdit && editing?.id) {
       const fileId = editing.id
       const thumbUrl = editing.thumbnailUrl
@@ -420,14 +425,18 @@ export const PartFileFormModal: React.FC<PartFileFormModalProps> = ({
       const loadExisting = async () => {
         try {
           let url: string
-          if (thumbUrl) {
+          const targetLayout = previewSource === 'raw'
+            ? (editing.hasRaw ? 'raw' : (editing.hasNested ? 'nested' : undefined))
+            : (editing.hasNested ? 'nested' : (editing.hasRaw ? 'raw' : undefined))
+
+          if (thumbUrl && previewSource !== 'raw') {
             try {
               url = await svgService.getThumbnailBlobUrl(thumbUrl)
             } catch {
-              url = await svgService.getPreviewBlobUrl(fileId)
+              url = await svgService.getPreviewBlobUrl(fileId, targetLayout)
             }
           } else {
-            url = await svgService.getPreviewBlobUrl(fileId)
+            url = await svgService.getPreviewBlobUrl(fileId, targetLayout)
           }
 
           if (active) {
@@ -465,7 +474,7 @@ export const PartFileFormModal: React.FC<PartFileFormModalProps> = ({
         URL.revokeObjectURL(currentBlobUrl)
       }
     }
-  }, [open, isEdit, editing?.id, editing?.thumbnailUrl, thumbnail, nestedFile, rawFile, removeNested, removeRaw])
+  }, [open, isEdit, editing?.id, editing?.thumbnailUrl, editing?.hasRaw, editing?.hasNested, thumbnail, nestedFile, rawFile, removeNested, removeRaw, previewSource])
 
   const setRow = (key: number, level: number, value?: number) => {
     setRows(prev =>
@@ -1019,14 +1028,62 @@ export const PartFileFormModal: React.FC<PartFileFormModalProps> = ({
           )}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-              <span style={{ font: `500 11px ${FONT}`, color: '#6E6D68' }}>Ảnh xem trước (SVG / Thumbnail)</span>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ font: `500 11px ${FONT}`, color: '#6E6D68' }}>Ảnh xem trước (SVG / Thumbnail)</span>
+                {((rawFile && nestedFile) || (isEdit && editing?.hasRaw && editing?.hasNested)) && (
+                  <div style={{ display: 'inline-flex', background: '#F1F0EC', borderRadius: 4, padding: 2, gap: 2 }}>
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setPreviewSource('raw'); }}
+                      style={{
+                        border: 0,
+                        borderRadius: 3,
+                        padding: '1px 6px',
+                        fontSize: 10,
+                        fontFamily: FONT,
+                        cursor: 'pointer',
+                        background: previewSource === 'raw' ? '#FFFFFF' : 'transparent',
+                        color: previewSource === 'raw' ? '#7C3AED' : '#6E6D68',
+                        fontWeight: previewSource === 'raw' ? 600 : 400,
+                        boxShadow: previewSource === 'raw' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
+                      }}
+                    >
+                      Chưa xếp (mặc định)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setPreviewSource('nested'); }}
+                      style={{
+                        border: 0,
+                        borderRadius: 3,
+                        padding: '1px 6px',
+                        fontSize: 10,
+                        fontFamily: FONT,
+                        cursor: 'pointer',
+                        background: previewSource === 'nested' ? '#FFFFFF' : 'transparent',
+                        color: previewSource === 'nested' ? '#7C3AED' : '#6E6D68',
+                        fontWeight: previewSource === 'nested' ? 600 : 400,
+                        boxShadow: previewSource === 'nested' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
+                      }}
+                    >
+                      Đã xếp
+                    </button>
+                  </div>
+                )}
+              </div>
               {thumbPreview && (
                 <span style={{ font: `400 10.5px ${FONT}`, color: '#8A8983' }}>
                   {thumbnail
                     ? 'Ảnh thumbnail mới'
-                    : nestedFile || rawFile
-                    ? 'Từ SVG mới chọn'
+                    : (previewSource === 'raw' && (rawFile || (isEdit && editing?.hasRaw)))
+                    ? 'Từ File chưa xếp (mặc định)'
+                    : (previewSource === 'nested' && (nestedFile || (isEdit && editing?.hasNested)))
+                    ? 'Từ File đã xếp'
+                    : rawFile
+                    ? 'Từ File chưa xếp'
+                    : nestedFile
+                    ? 'Từ File đã xếp'
                     : 'Từ SVG hiện có'}
                 </span>
               )}
