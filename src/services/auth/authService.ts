@@ -5,6 +5,12 @@ import {
   LoginRequest,
   ChangePasswordRequest,
   MessageResponse,
+  ForgotPasswordRequest,
+  ForgotPasswordResponse,
+  ValidateResetTokenRequest,
+  ValidateResetTokenResponse,
+  ConfirmResetPasswordRequest,
+  ResetPasswordResponse,
 } from '@/types/auth'
 import { User, UpdateProfileRequest } from '@/types/user'
 
@@ -30,6 +36,21 @@ export const authService = {
 
   changePassword: async (payload: ChangePasswordRequest): Promise<MessageResponse> => {
     const response = await axiosClient.post<MessageResponse>(API_ENDPOINTS.CHANGE_PASSWORD, payload)
+    return response.data
+  },
+
+  forgotPassword: async (payload: ForgotPasswordRequest): Promise<ForgotPasswordResponse> => {
+    const response = await axiosClient.post<ForgotPasswordResponse>(API_ENDPOINTS.FORGOT_PASSWORD, payload)
+    return response.data
+  },
+
+  validateResetToken: async (payload: ValidateResetTokenRequest): Promise<ValidateResetTokenResponse> => {
+    const response = await axiosClient.post<ValidateResetTokenResponse>(API_ENDPOINTS.RESET_PASSWORD_VALIDATE, payload)
+    return response.data
+  },
+
+  resetPassword: async (payload: ConfirmResetPasswordRequest): Promise<ResetPasswordResponse> => {
+    const response = await axiosClient.post<ResetPasswordResponse>(API_ENDPOINTS.RESET_PASSWORD, payload)
     return response.data
   },
 }

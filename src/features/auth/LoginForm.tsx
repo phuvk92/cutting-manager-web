@@ -1,3 +1,4 @@
+import { ForgotPasswordModal } from '@/features/auth/ForgotPasswordModal'
 import React, { useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -30,6 +31,7 @@ export const LoginForm: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(true)
+  const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false)
 
   const {
     control,
@@ -77,7 +79,7 @@ export const LoginForm: React.FC = () => {
 
   const handleForgotPassword = (e: React.MouseEvent) => {
     e.preventDefault()
-    message.info(t('login.forgotPasswordNotice', { ns: 'auth' }))
+    setIsForgotPasswordOpen(true)
   }
 
   return (
@@ -325,6 +327,11 @@ export const LoginForm: React.FC = () => {
           </div>
         </section>
       </main>
+
+      <ForgotPasswordModal
+        open={isForgotPasswordOpen}
+        onCancel={() => setIsForgotPasswordOpen(false)}
+      />
     </>
   )
 }

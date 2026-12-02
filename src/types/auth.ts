@@ -38,3 +38,34 @@ export interface ChangePasswordRequest {
 export interface MessageResponse {
   message: string
 }
+
+
+export interface ForgotPasswordRequest {
+  email: string
+}
+
+export interface ForgotPasswordResponse {
+  success: boolean
+  message: string
+}
+
+export interface ValidateResetTokenRequest {
+  token: string
+}
+
+export interface ValidateResetTokenResponse {
+  valid: boolean
+  message: string
+  maskedEmail?: string
+}
+
+export interface ConfirmResetPasswordRequest {
+  token: string
+  newPassword: string
+  confirmPassword: string
+}
+
+export interface ResetPasswordResponse {
+  success: boolean
+  message: string
+}
