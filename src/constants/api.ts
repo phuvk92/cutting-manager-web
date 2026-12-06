@@ -66,21 +66,23 @@ export const API_ENDPOINTS = {
   AUDIT_V2_STATS: '/admin/audit/v2/stats',
   AUDIT_V2_EXPORT: '/admin/audit/v2/export',
 
-  // Bản đã lưu của User (ADMIN view all)
-  ADMIN_USER_FILES: '/admin/user-files',
-  AGENT_USER_FILES: '/agent/user-files',
-  INTERNAL_USER_FILES: '/internal/user-files',
-  ADMIN_USER_FILE_DETAIL: (id: number | string) => `/admin/user-files/${id}`,
-  ADMIN_USER_FILE_DOWNLOAD: (id: number | string) => `/admin/user-files/${id}/download`,
-  ADMIN_USER_FILE_PREVIEW: (id: number | string) => `/admin/user-files/${id}/preview`,
-  ADMIN_USER_FILE_SHARES: (id: number | string) => `/admin/user-files/${id}/shares`,
-  INTERNAL_USER_FILE_DETAIL: (id: number | string) => `/internal/user-files/${id}`,
-  INTERNAL_USER_FILE_DOWNLOAD: (id: number | string) => `/internal/user-files/${id}/download`,
-  INTERNAL_USER_FILE_PREVIEW: (id: number | string) => `/internal/user-files/${id}/preview`,
-  INTERNAL_USER_FILE_SHARES: (id: number | string) => `/internal/user-files/${id}/shares`,
-
+  // Bản đã lưu của User (V2 - AES-256-GCM encrypted storage)
+  ADMIN_USER_FILES: '/admin/v2/user-files',
+  AGENT_USER_FILES: '/agent/v2/user-files',
+  INTERNAL_USER_FILES: '/internal/v2/user-files',
+  ADMIN_USER_FILE_DETAIL: (id: number | string) => `/admin/v2/user-files/${id}`,
+  ADMIN_USER_FILE_DOWNLOAD: (id: number | string) => `/admin/v2/user-files/${id}/download`,
+  ADMIN_USER_FILE_PREVIEW: (id: number | string) => `/admin/v2/user-files/${id}/preview`,
+  ADMIN_USER_FILE_SHARES: (id: number | string) => `/admin/v2/user-files/${id}/shares`,
   ADMIN_USER_FILE_REVOKE_SHARE: (id: number | string, userId: number | string) =>
-    `/admin/user-files/${id}/shares/${userId}`,
+    `/admin/v2/user-files/${id}/shares/${userId}`,
+  AGENT_USER_FILE_DETAIL: (id: number | string) => `/agent/v2/user-files/${id}`,
+  INTERNAL_USER_FILE_DETAIL: (id: number | string) => `/internal/v2/user-files/${id}`,
+  INTERNAL_USER_FILE_DOWNLOAD: (id: number | string) => `/internal/v2/user-files/${id}/download`,
+  INTERNAL_USER_FILE_PREVIEW: (id: number | string) => `/internal/v2/user-files/${id}/preview`,
+  INTERNAL_USER_FILE_SHARES: (id: number | string) => `/internal/v2/user-files/${id}/shares`,
+  INTERNAL_USER_FILE_REVOKE_SHARE: (id: number | string, userId: number | string) =>
+    `/internal/v2/user-files/${id}/shares/${userId}`,
 
   // Client-to-Client SVG Shares (Internal API V2)
   CLIENT_SHARES: '/internal/v2/shares',

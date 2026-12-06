@@ -28,7 +28,12 @@ export const userSavedFileService = {
 
   getDetail: async (id: number): Promise<UserSavedFile> => {
     const role = useAuthStore.getState().user?.role
-    const endpoint = role === 'USER' ? API_ENDPOINTS.INTERNAL_USER_FILE_DETAIL(id) : API_ENDPOINTS.ADMIN_USER_FILE_DETAIL(id)
+    let endpoint = API_ENDPOINTS.ADMIN_USER_FILE_DETAIL(id)
+    if (role === 'AGENT') {
+      endpoint = API_ENDPOINTS.AGENT_USER_FILE_DETAIL(id)
+    } else if (role === 'USER') {
+      endpoint = API_ENDPOINTS.INTERNAL_USER_FILE_DETAIL(id)
+    }
     const response = await axiosClient.get<UserSavedFile>(endpoint)
     return response.data
   },
@@ -83,7 +88,9 @@ export const userSavedFileService = {
 
   revokeShare: async (fileId: number, targetUserId: number): Promise<void> => {
     const role = useAuthStore.getState().user?.role
-    const endpoint = role === 'USER' ? `/internal/user-files/${fileId}/shares/${targetUserId}` : API_ENDPOINTS.ADMIN_USER_FILE_REVOKE_SHARE(fileId, targetUserId)
+    const endpoint = role === 'USER'
+      ? API_ENDPOINTS.INTERNAL_USER_FILE_REVOKE_SHARE(fileId, targetUserId)
+      : API_ENDPOINTS.ADMIN_USER_FILE_REVOKE_SHARE(fileId, targetUserId)
     await axiosClient.delete(endpoint)
   },
 }
