@@ -15,7 +15,7 @@ const SvgPage = lazy(() => import('@/pages/SvgPage').then(m => ({ default: m.Svg
 const UserSavedFilesPage = lazy(() => import('@/pages/UserSavedFilesPage').then(m => ({ default: m.UserSavedFilesPage })))
 const UsersPage = lazy(() => import('@/pages/UsersPage').then(m => ({ default: m.UsersPage })))
 const AdminSharesPage = lazy(() => import('@/pages/AdminSharesPage').then(m => ({ default: m.AdminSharesPage })))
-const AuditPage = lazy(() => import('@/pages/AuditPage').then(m => ({ default: m.AuditPage })))
+const ActivityHistoryPage = lazy(() => import('@/pages/ActivityHistoryPage').then(m => ({ default: m.ActivityHistoryPage })))
 const DealersPage = lazy(() => import('@/pages/DealersPage').then(m => ({ default: m.DealersPage })))
 const SessionsPage = lazy(() => import('@/pages/SessionsPage').then(m => ({ default: m.SessionsPage })))
 const BulkUploadPage = lazy(() => import('@/pages/BulkUploadPage').then(m => ({ default: m.BulkUploadPage })))
@@ -51,6 +51,8 @@ export const AppRoutes: React.FC = () => {
             {/* Admin and Agent routes */}
             <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'AGENT']} />}>
               <Route path="/users" element={<UsersPage />} />
+              <Route path="/activity-history" element={<Navigate to="/activity-history/overview" replace />} />
+              <Route path="/activity-history/:tab" element={<ActivityHistoryPage />} />
             </Route>
 
             {/* Admin only routes */}
@@ -62,7 +64,7 @@ export const AppRoutes: React.FC = () => {
               <Route path="/admin/part-files/categories" element={<Navigate to="/admin/part-library/categories" replace />} />
               <Route path="/svg" element={<SvgPage />} />
               <Route path="/bulk-upload" element={<BulkUploadPage />} />
-              <Route path="/audit" element={<AuditPage />} />
+              <Route path="/audit" element={<Navigate to="/activity-history/all" replace />} />
               <Route path="/admin/shares" element={<AdminSharesPage />} />
             </Route>
 

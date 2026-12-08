@@ -52,6 +52,20 @@ export const API_ENDPOINTS = {
   DEVICES: '/devices',
   DEVICE_STATS: '/devices/stats',
 
+  // Session & Presence Monitoring V2 (Keycloak + Heartbeat)
+  SESSIONS_HEARTBEAT: '/v2/sessions/heartbeat',
+  SESSIONS_SUMMARY: '/v2/sessions/summary',
+  SESSIONS_LOGIN_HISTORY: '/v2/sessions/login-history',
+  SESSIONS_LOGIN_HISTORY_EXPORT: '/v2/sessions/login-history/export',
+  SESSIONS_USER_DETAIL: (userId: number | string) => `/v2/sessions/users/${userId}`,
+
+
+  // Cut Quota & Credit Ledger (ADMIN only — non-V1)
+  ADMIN_CUT_QUOTA_DEALER: (dealerId: number | string) => `/admin/cut-quota/dealers/${dealerId}`,
+  ADMIN_CUT_QUOTA_LEDGER: '/admin/cut-quota/ledger',
+  ADMIN_CUT_QUOTA_STATS: '/admin/cut-quota/stats',
+  ADMIN_CUT_QUOTA_RECONCILE: (dealerId: number | string) => `/admin/cut-quota/reconciliation/${dealerId}`,
+
   // Actuator
   HEALTH: '/actuator/health',
   INFO: '/actuator/info',

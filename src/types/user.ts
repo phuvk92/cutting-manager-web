@@ -1,4 +1,4 @@
-import { Role } from './auth'
+import { DeviceStatus, PresenceStatus, Role, SessionStatus } from './auth'
 
 export interface User {
   id: number
@@ -24,7 +24,17 @@ export interface User {
   /** Tài khoản đã hết hạn hay chưa */
   expired?: boolean
   avatar?: string
-  lastLoginAt?: string
+  lastLoginAt?: string | null
+  lastLogoutAt?: string | null
+  lastSeenAt?: string | null
+  sessionStatus?: SessionStatus | null
+  presenceStatus?: PresenceStatus | null
+  activeSessionCount?: number | null
+  sessionStartedAt?: string | null
+  sessionLastAccessAt?: string | null
+  clientTypes?: string[] | null
+  sessionCheckedAt?: string | null
+  sessionVerified?: boolean | null
   createdAt: string
   partCategoryIds?: number[]
   updatedAt: string
@@ -88,6 +98,8 @@ export interface UserFilterParams {
   sortDirection?: 'ASC' | 'DESC'
   expirationStatus?: 'ALL' | 'VALID' | 'EXPIRED' | 'NO_EXPIRATION' | string
   dealerId?: number
+  presenceStatus?: PresenceStatus | 'ALL'
+  sessionStatus?: SessionStatus | 'ALL'
 }
 
 /** Máy đã đăng ký của một tài khoản (F-57 — 1 tài khoản 1 thiết bị) */
@@ -105,6 +117,12 @@ export interface UserDevice {
   revokedAt?: string | null
   revokedBy?: string | null
   isCurrent: boolean
+  deviceStatus?: DeviceStatus | null
+  sessionStatus?: SessionStatus | null
+  presenceStatus?: PresenceStatus | null
+  lastLogoutAt?: string | null
+  clientType?: string | null
+  clientVersion?: string | null
 }
 
 export interface UserStats {

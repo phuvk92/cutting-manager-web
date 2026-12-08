@@ -10,6 +10,7 @@ import {
   Progress,
   Descriptions,
   Badge,
+  Tabs,
 } from 'antd'
 import {
   UserOutlined,
@@ -17,6 +18,7 @@ import {
   SafetyCertificateOutlined,
   TeamOutlined,
   ShopOutlined,
+  HistoryOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import dayjs from 'dayjs'
@@ -24,6 +26,8 @@ import { Dealer } from '@/types/dealer'
 import { User } from '@/types/user'
 import { dealerService } from '@/services/dealers/dealerService'
 import { extractErrorMessage } from '@/utils/error'
+import { useActivityScope } from '@/features/activityHistory/ActivityPermissionGuard'
+import { DealerActivityPanel } from '@/features/activityHistory/DealerActivityPanel'
 
 interface DealerDetailDrawerProps {
   open: boolean
@@ -36,7 +40,9 @@ export const DealerDetailDrawer: React.FC<DealerDetailDrawerProps> = ({
   dealer,
   onClose,
 }) => {
-  const { t } = useTranslation('dealers')
+  const { t } = useTranslation(['dealers', 'activityHistory'])
+  const activityScope = useActivityScope()
+  const [activeTab, setActiveTab] = useState<'info' | 'activity'>('info')
   const [loadingUsers, setLoadingUsers] = useState(false)
   const [users, setUsers] = useState<User[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -59,6 +65,7 @@ export const DealerDetailDrawer: React.FC<DealerDetailDrawerProps> = ({
     } else {
       setUsers([])
       setError(null)
+      setActiveTab('info')
     }
   }, [open, dealer])
 
@@ -176,10 +183,12 @@ export const DealerDetailDrawer: React.FC<DealerDetailDrawerProps> = ({
           <Tag color="purple" style={{ fontFamily: 'monospace' }}>{dealer.code}</Tag>
         </div>
       }
-      width={760}
+      width={activeTab === 'activity' ? 980 : 760}
       styles={{ body: { padding: '16px 20px', background: '#FAF9F6' } }}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {(() => {
+        const basicContent = (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         {/* Section 1: Thông tin cơ bản & AGENT */}
         <Card
           size="small"
@@ -385,6 +394,41 @@ export const DealerDetailDrawer: React.FC<DealerDetailDrawerProps> = ({
           />
         </Card>
       </div>
+        )
+
+        if (activityScope?.role !== 'ADMIN') {
+          return basicContent
+        }
+
+        return (
+          <Tabs
+            activeKey={activeTab}
+            onChange={k => setActiveTab(k as 'info' | 'activity')}
+            items={[
+              {
+                key: 'info',
+                label: (
+                  <span>
+                    <ShopOutlined style={{ marginRight: 6 }} />
+                    {t('activityHistory:dealerDetail.tabInfo')}
+                  </span>
+                ),
+                children: basicContent,
+              },
+              {
+                key: 'activity',
+                label: (
+                  <span>
+                    <HistoryOutlined style={{ marginRight: 6 }} />
+                    {t('activityHistory:dealerDetail.tabActivity')}
+                  </span>
+                ),
+                children: <DealerActivityPanel scope={activityScope} dealer={dealer} />,
+              },
+            ]}
+          />
+        )
+      })()}
     </Drawer>
   )
 }

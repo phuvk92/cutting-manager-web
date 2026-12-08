@@ -1,11 +1,18 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { Button, Card, Col, Input, Row, Select, Space, Table, Tag, Tooltip, message } from 'antd'
+import { Button, Card, Col, Input, Row, Select, Space, Switch, Table, Tooltip, message } from 'antd'
 import { ReloadOutlined, SearchOutlined, ShopOutlined, UserOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { useTranslation } from 'react-i18next'
+import dayjs from 'dayjs'
 import { PageHeader } from '@/components/common/PageHeader'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ErrorState } from '@/components/common/ErrorState'
+import {
+  ClientTypeTag,
+  DeviceLicenseTag,
+  PresenceTag,
+  SessionStatusTag,
+} from '@/components/common/SessionStatusTags'
 import { DeviceRevokeButton } from '@/features/devices/DeviceRevokeButton'
 import { UserModal } from '@/features/users/UserModal'
 import { deviceService } from '@/services/devices/deviceService'
@@ -13,16 +20,26 @@ import { dealerService } from '@/services/dealers/dealerService'
 import { userService } from '@/services/users/userService'
 import { useAuthStore } from '@/stores/authStore'
 import { DeviceStats, DeviceStatusFilter, SystemDevice } from '@/types/device'
+import { PresenceStatus, SessionStatus } from '@/types/auth'
 import { Dealer } from '@/types/dealer'
 import { User } from '@/types/user'
 import { extractErrorMessage } from '@/utils/error'
-import { formatDateTime, formatRelativeTime } from '@/utils/formatters'
+import { formatLastLoginVietnam, formatVietnamDateTime, VIETNAM_TIMEZONE } from '@/utils/activityTime'
+import { formatRelativeTime } from '@/utils/formatters'
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50]
 const SEARCH_DEBOUNCE_MS = 300
-const ACTIVE_RECENT_MINUTES = 15
 
-const emptyStats: DeviceStats = { activeNow: 0, registered: 0, usersAtLimit: 0, staleDevices: 0 }
+const emptyStats: DeviceStats = {
+  activeNow: 0,
+  registered: 0,
+  usersAtLimit: 0,
+  staleDevices: 0,
+  onlineNow: 0,
+  activeSessions: 0,
+  onlineUsers: 0,
+  revokedDevices: 0,
+}
 
 const statCardStyle: React.CSSProperties = {
   padding: '13px 16px',
@@ -57,10 +74,14 @@ export const SessionsPage: React.FC = () => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [dealerId, setDealerId] = useState<number | undefined>(undefined)
-  const [status, setStatus] = useState<DeviceStatusFilter>('ACTIVE')
+  const [status, setStatus] = useState<DeviceStatusFilter>('ALL')
+  const [presenceStatus, setPresenceStatus] = useState<PresenceStatus | 'ALL'>('ALL')
+  const [sessionStatus, setSessionStatus] = useState<SessionStatus | 'ALL'>('ALL')
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(20)
   const [totalElements, setTotalElements] = useState(0)
+  const [autoRefresh, setAutoRefresh] = useState(true)
+  const [lastUpdatedAt, setLastUpdatedAt] = useState<Date | null>(null)
 
   const [editingUser, setEditingUser] = useState<User | null>(null)
   const [userModalOpen, setUserModalOpen] = useState(false)
@@ -69,9 +90,14 @@ export const SessionsPage: React.FC = () => {
     if (device.status === 'REVOKED') {
       return { color: '#C2452D', title: t('dot.revoked') }
     }
-    const lastSeen = device.lastSeenAt ? Date.parse(device.lastSeenAt) : NaN
-    if (!Number.isNaN(lastSeen) && Date.now() - lastSeen <= ACTIVE_RECENT_MINUTES * 60 * 1000) {
-      return { color: '#2E7D5B', title: t('dot.activeRecent', { minutes: ACTIVE_RECENT_MINUTES }) }
+    if (device.presenceStatus === 'ONLINE') {
+      return { color: '#16A34A', title: 'Đang Online (phiên hiệu lực & heartbeat gần nhất)' }
+    }
+    if (device.sessionStatus === 'AUTHENTICATED') {
+      return { color: '#2563EB', title: 'Phiên Keycloak còn hiệu lực nhưng không còn heartbeat online' }
+    }
+    if (device.sessionStatus === 'LOGGED_OUT') {
+      return { color: '#8A8983', title: 'Đã đăng xuất' }
     }
     return { color: '#8A8983', title: t('dot.stale') }
   }
@@ -100,6 +126,8 @@ export const SessionsPage: React.FC = () => {
         q: search || undefined,
         dealerId: isAdmin ? dealerId : undefined,
         status,
+        presenceStatus: presenceStatus !== 'ALL' ? presenceStatus : undefined,
+        sessionStatus: sessionStatus !== 'ALL' ? sessionStatus : undefined,
         page,
         size: pageSize,
         sortBy: 'lastSeenAt',
@@ -107,6 +135,7 @@ export const SessionsPage: React.FC = () => {
       })
       setDevices(res.content || [])
       setTotalElements(res.totalElements || 0)
+      setLastUpdatedAt(new Date())
     } catch (err) {
       setError(extractErrorMessage(err, t('messages.loadError')))
       setDevices([])
@@ -114,7 +143,7 @@ export const SessionsPage: React.FC = () => {
     } finally {
       setLoading(false)
     }
-  }, [search, dealerId, status, page, pageSize, isAdmin, t])
+  }, [search, dealerId, status, presenceStatus, sessionStatus, page, pageSize, isAdmin, t])
 
   const loadStats = useCallback(async () => {
     try {
@@ -132,9 +161,28 @@ export const SessionsPage: React.FC = () => {
     void Promise.resolve().then(loadStats)
   }, [loadStats])
 
-  const reloadAll = async () => {
+  const reloadAll = useCallback(async () => {
     await Promise.all([loadDevices(), loadStats()])
-  }
+  }, [loadDevices, loadStats])
+
+  useEffect(() => {
+    if (!autoRefresh) return
+    const timer = window.setInterval(() => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+        void reloadAll()
+      }
+    }, 15_000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void reloadAll()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [autoRefresh, reloadAll])
 
   const openUserModal = async (device: SystemDevice) => {
     if (!device.userId) return
@@ -160,17 +208,7 @@ export const SessionsPage: React.FC = () => {
           user: device.username || '',
         })
       )
-      setDevices(current =>
-        current.map(d =>
-          d.deviceRegId === device.deviceRegId
-            ? { ...d, status: 'REVOKED', revokedAt: new Date().toISOString(), revokedBy: currentUser?.username || null }
-            : d
-        )
-      )
-      if (status !== 'ACTIVE') {
-        await loadDevices()
-      }
-      await loadStats()
+      await reloadAll()
     } catch (err) {
       message.error(extractErrorMessage(err, t('messages.revokeError')))
     } finally {
@@ -182,7 +220,9 @@ export const SessionsPage: React.FC = () => {
     setSearchInput('')
     setSearch('')
     setDealerId(undefined)
-    setStatus('ACTIVE')
+    setStatus('ALL')
+    setPresenceStatus('ALL')
+    setSessionStatus('ALL')
     setPage(0)
   }
 
@@ -216,62 +256,84 @@ export const SessionsPage: React.FC = () => {
         )
       },
     },
-    {
-      title: t('columns.dealer'),
-      key: 'dealer',
-      width: 210,
-      render: (_: unknown, record: SystemDevice) =>
-        record.dealerName ? (
-          <Space size={6}>
-            <ShopOutlined style={{ color: '#6C3BD6' }} />
-            <span>{record.dealerName}</span>
-          </Space>
-        ) : (
-          <span style={{ color: '#8A8983' }}>—</span>
-        ),
-    },
+    ...(isAdmin
+      ? [
+          {
+            title: t('columns.dealer'),
+            key: 'dealer',
+            width: 175,
+            render: (_: unknown, record: SystemDevice) =>
+              record.dealerName ? (
+                <Space size={6}>
+                  <ShopOutlined style={{ color: '#6C3BD6' }} />
+                  <span>{record.dealerName}</span>
+                </Space>
+              ) : (
+                <span style={{ color: '#8A8983' }}>—</span>
+              ),
+          },
+        ]
+      : []),
     {
       title: t('columns.device'),
       key: 'device',
-      width: 190,
+      width: 185,
       render: (_: unknown, record: SystemDevice) => (
         <div>
           <div style={{ fontWeight: 500, color: '#35342F' }}>{record.deviceName || t('columns.unknownDevice')}</div>
-          <div style={{ fontSize: 11.5, color: '#6E6D68' }}>{record.platform || t('columns.unknownPlatform')}</div>
+          <Space size={4} style={{ marginTop: 2 }}>
+            <ClientTypeTag clientType={record.clientType || 'CUTTING_APP'} />
+            <span style={{ fontSize: 11.5, color: '#6E6D68' }}>{record.platform || t('columns.unknownPlatform')}</span>
+          </Space>
         </div>
       ),
     },
     {
-      title: t('columns.lastIp'),
-      dataIndex: 'lastIp',
-      key: 'lastIp',
-      width: 135,
-      render: (ip?: string | null) => (
-        <span style={{ fontFamily: "'IBM Plex Mono', monospace", color: '#6E6D68' }}>{ip || '—'}</span>
+      title: 'Hiện diện',
+      key: 'presenceStatus',
+      width: 120,
+      render: (_: unknown, record: SystemDevice) => (
+        <PresenceTag status={record.presenceStatus} verified={record.sessionVerified} />
       ),
     },
     {
-      title: t('columns.firstSeen'),
-      dataIndex: 'firstSeenAt',
-      key: 'firstSeenAt',
+      title: 'Trạng thái phiên',
+      key: 'sessionStatus',
       width: 150,
-      render: (value?: string | null) => (
-        <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, color: '#6E6D68' }}>
-          {formatDateTime(value)}
-        </span>
+      render: (_: unknown, record: SystemDevice) => (
+        <SessionStatusTag status={record.sessionStatus} verified={record.sessionVerified} />
       ),
     },
     {
-      title: t('columns.lastSeen'),
-      dataIndex: 'lastSeenAt',
-      key: 'lastSeenAt',
-      width: 160,
-      render: (value: string | null | undefined, record: SystemDevice) => (
-        <div>
-          <div style={{ fontSize: 12, color: '#35342F' }}>{formatRelativeTime(value)}</div>
-          <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: '#8A8983' }}>
-            {formatDateTime(value)}
+      title: 'Cấp phép thiết bị',
+      key: 'deviceStatus',
+      width: 145,
+      render: (_: unknown, record: SystemDevice) => (
+        <DeviceLicenseTag status={record.deviceStatus || record.status} />
+      ),
+    },
+    {
+      title: 'Đăng nhập / Đăng xuất / Hoạt động cuối (UTC+7)',
+      key: 'timestamps',
+      width: 230,
+      render: (_: unknown, record: SystemDevice) => (
+        <div style={{ fontSize: 11.5 }}>
+          <div style={{ color: '#35342F' }}>
+            Seen:{' '}
+            <span style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
+              {record.lastSeenAt
+                ? `${formatRelativeTime(record.lastSeenAt)} · ${formatVietnamDateTime(record.lastSeenAt)}`
+                : '—'}
+            </span>
           </div>
+          <div style={{ fontFamily: "'IBM Plex Mono', monospace", color: '#475569' }}>
+            Login: {formatLastLoginVietnam(record.lastLoginAt)}
+          </div>
+          {record.lastLogoutAt && (
+            <div style={{ fontFamily: "'IBM Plex Mono', monospace", color: '#64748B' }}>
+              Logout: {formatVietnamDateTime(record.lastLogoutAt)}
+            </div>
+          )}
           {record.status === 'REVOKED' && (
             <div style={{ fontSize: 11, color: '#C2452D' }}>
               {t('columns.revokedBy', { by: record.revokedBy || '' })}
@@ -281,16 +343,18 @@ export const SessionsPage: React.FC = () => {
       ),
     },
     {
-      title: t('columns.status'),
-      key: 'state',
-      width: 120,
-      render: (_: unknown, record: SystemDevice) =>
-        record.status === 'REVOKED' ? <Tag>{t('columns.revoked')}</Tag> : <Tag color="green">{t('columns.usable')}</Tag>,
+      title: t('columns.lastIp'),
+      dataIndex: 'lastIp',
+      key: 'lastIp',
+      width: 125,
+      render: (ip?: string | null) => (
+        <span style={{ fontFamily: "'IBM Plex Mono', monospace", color: '#6E6D68' }}>{ip || '—'}</span>
+      ),
     },
     {
       title: t('columns.actions'),
       key: 'actions',
-      width: 110,
+      width: 120,
       align: 'center',
       render: (_: unknown, record: SystemDevice) =>
         record.status === 'ACTIVE' ? (
@@ -307,38 +371,51 @@ export const SessionsPage: React.FC = () => {
         title={t('title')}
         subtitle={t('subtitle')}
         extra={
-          <Button icon={<ReloadOutlined />} onClick={reloadAll} loading={loading}>
-            {t('filters.refresh')}
-          </Button>
+          <Space size={12}>
+            {lastUpdatedAt && (
+              <span style={{ fontSize: 12, color: '#64748B', fontFamily: "'IBM Plex Mono', monospace" }}>
+                Cập nhật lúc {dayjs(lastUpdatedAt).tz(VIETNAM_TIMEZONE).format('HH:mm:ss')}
+              </span>
+            )}
+            <Space size={6}>
+              <Switch size="small" checked={autoRefresh} onChange={setAutoRefresh} />
+              <span style={{ fontSize: 12.5, color: '#475569' }}>Tự làm mới 15s</span>
+            </Space>
+            <Button icon={<ReloadOutlined />} onClick={reloadAll} loading={loading}>
+              {t('filters.refresh')}
+            </Button>
+          </Space>
         }
       />
       <div style={{ padding: '16px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 14 }}>
           <div style={statCardStyle}>
-            <div style={statLabelStyle}>{t('stats.active15m')}</div>
-            <div style={statValueStyle}>{stats.activeNow}</div>
+            <div style={statLabelStyle}>Thiết bị Online realtime</div>
+            <div style={{ ...statValueStyle, color: '#16A34A' }}>
+              {stats.onlineNow ?? stats.activeNow}
+            </div>
+          </div>
+          <div style={statCardStyle}>
+            <div style={statLabelStyle}>Phiên Keycloak hiệu lực</div>
+            <div style={{ ...statValueStyle, color: '#2563EB' }}>
+              {stats.activeSessions ?? 0}
+            </div>
           </div>
           <div style={statCardStyle}>
             <div style={statLabelStyle}>{t('stats.registered')}</div>
             <div style={statValueStyle}>{stats.registered}</div>
           </div>
           <div style={statCardStyle}>
-            <div style={statLabelStyle}>{t('stats.atLimit')}</div>
-            <div style={{ ...statValueStyle, color: stats.usersAtLimit > 0 ? '#C2452D' : '#1B1B19' }}>
-              {stats.usersAtLimit}
-            </div>
-          </div>
-          <div style={statCardStyle}>
-            <div style={statLabelStyle}>{t('stats.stale30d')}</div>
-            <div style={{ ...statValueStyle, color: stats.staleDevices > 0 ? '#B4741E' : '#1B1B19' }}>
-              {stats.staleDevices}
+            <div style={statLabelStyle}>Thiết bị đã thu hồi</div>
+            <div style={{ ...statValueStyle, color: (stats.revokedDevices ?? 0) > 0 ? '#C2452D' : '#1B1B19' }}>
+              {stats.revokedDevices ?? 0}
             </div>
           </div>
         </div>
 
-        <Card style={{ borderRadius: 6, borderColor: '#E4E3DE' }} bodyStyle={{ padding: 14 }}>
-          <Row gutter={[12, 12]} align="middle">
-            <Col xs={24} md={isAdmin ? 8 : 10}>
+        <Card style={{ borderRadius: 6, borderColor: '#E4E3DE' }} styles={{ body: { padding: 14 } }}>
+          <Row gutter={[10, 10]} align="middle">
+            <Col xs={24} md={isAdmin ? 6 : 8}>
               <Input
                 placeholder={t('filters.searchPlaceholder')}
                 value={searchInput}
@@ -348,7 +425,7 @@ export const SessionsPage: React.FC = () => {
               />
             </Col>
             {isAdmin && (
-              <Col xs={24} sm={12} md={6}>
+              <Col xs={24} sm={12} md={5}>
                 <Select
                   placeholder={t('filters.allDealers')}
                   value={dealerId}
@@ -364,7 +441,40 @@ export const SessionsPage: React.FC = () => {
                 />
               </Col>
             )}
-            <Col xs={24} sm={12} md={5}>
+            <Col xs={12} sm={8} md={4}>
+              <Select
+                value={presenceStatus}
+                onChange={value => {
+                  setPresenceStatus(value)
+                  setPage(0)
+                }}
+                style={{ width: '100%' }}
+                options={[
+                  { value: 'ALL', label: 'Mọi hiện diện' },
+                  { value: 'ONLINE', label: 'Đang Online' },
+                  { value: 'OFFLINE', label: 'Offline' },
+                  { value: 'UNKNOWN', label: 'Chưa xác minh' },
+                ]}
+              />
+            </Col>
+            <Col xs={12} sm={8} md={4}>
+              <Select
+                value={sessionStatus}
+                onChange={value => {
+                  setSessionStatus(value)
+                  setPage(0)
+                }}
+                style={{ width: '100%' }}
+                options={[
+                  { value: 'ALL', label: 'Mọi trạng thái phiên' },
+                  { value: 'AUTHENTICATED', label: 'Phiên còn hiệu lực' },
+                  { value: 'LOGGED_OUT', label: 'Đã đăng xuất' },
+                  { value: 'EXPIRED', label: 'Hết hạn' },
+                  { value: 'REVOKED', label: 'Đã thu hồi' },
+                ]}
+              />
+            </Col>
+            <Col xs={12} sm={8} md={3}>
               <Select
                 value={status}
                 onChange={value => {
@@ -373,9 +483,9 @@ export const SessionsPage: React.FC = () => {
                 }}
                 style={{ width: '100%' }}
                 options={[
+                  { value: 'ALL', label: t('filters.all') },
                   { value: 'ACTIVE', label: t('filters.activeOnly') },
                   { value: 'REVOKED', label: t('filters.revokedOnly') },
-                  { value: 'ALL', label: t('filters.all') },
                 ]}
               />
             </Col>
@@ -400,6 +510,7 @@ export const SessionsPage: React.FC = () => {
           dataSource={devices}
           rowKey="deviceRegId"
           loading={loading}
+          scroll={{ x: 1120 }}
           pagination={{
             current: page + 1,
             pageSize,
@@ -416,7 +527,7 @@ export const SessionsPage: React.FC = () => {
             emptyText: (
               <EmptyState
                 description={
-                  search || dealerId || status !== 'ACTIVE'
+                  search || dealerId || status !== 'ALL' || presenceStatus !== 'ALL' || sessionStatus !== 'ALL'
                     ? t('filters.emptyFiltered')
                     : t('filters.emptyInitial')
                 }

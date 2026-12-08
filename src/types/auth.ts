@@ -38,3 +38,28 @@ export interface ChangePasswordRequest {
 export interface MessageResponse {
   message: string
 }
+
+export type SessionStatus = 'AUTHENTICATED' | 'LOGGED_OUT' | 'EXPIRED' | 'REVOKED' | 'UNKNOWN'
+export type PresenceStatus = 'ONLINE' | 'OFFLINE' | 'UNKNOWN'
+export type DeviceStatus = 'ACTIVE' | 'REVOKED'
+
+export interface LogoutRequest {
+  refreshToken?: string | null
+  clientType?: 'WEB' | 'CUTTING_APP' | string
+}
+
+export interface HeartbeatRequest {
+  clientType?: 'WEB' | 'CUTTING_APP' | string
+  clientVersion?: string
+  deviceId?: string
+}
+
+export interface HeartbeatResponse {
+  status: string
+  serverTime: string
+  sessionStatus: SessionStatus
+  presenceStatus: PresenceStatus
+  heartbeatIntervalSeconds: number
+  onlineTimeoutSeconds: number
+  throttled: boolean
+}

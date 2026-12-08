@@ -2,8 +2,10 @@ import React from 'react'
 import { Outlet } from 'react-router-dom'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { AppSidebar } from '@/components/layout/AppSidebar'
+import { useSessionHeartbeat } from '@/hooks/useSessionHeartbeat'
 
 export const MainLayout: React.FC = () => {
+  useSessionHeartbeat()
   return (
     <div
       className="pcut-admin-layout"

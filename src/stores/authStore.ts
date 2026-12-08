@@ -3,6 +3,7 @@ import { UserSummary, LoginRequest } from '@/types/auth'
 import { STORAGE_KEYS } from '@/constants/auth'
 import { authService } from '@/services/auth/authService'
 import { forceLogoutAndRedirect } from '@/services/api/axiosClient'
+import { clearActivityCache } from '@/services/activityHistory/activityCache'
 
 interface AuthState {
   user: UserSummary | null
@@ -12,7 +13,7 @@ interface AuthState {
   isLoading: boolean
   isInitialized: boolean
   login: (payload: LoginRequest) => Promise<void>
-  logout: () => void
+  logout: () => Promise<void>
   fetchCurrentUser: () => Promise<void>
   updateUserSummary: (data: Partial<UserSummary>) => void
   initAuth: () => Promise<void>
@@ -31,6 +32,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
   // Listen to forced logout events from axios interceptor
   if (typeof window !== 'undefined') {
     window.addEventListener('auth:logout', () => {
+      clearActivityCache()
       set({
         user: null,
         accessToken: null,
@@ -50,6 +52,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
     isInitialized: false,
 
     login: async (payload: LoginRequest) => {
+      clearActivityCache()
       set({ isLoading: true })
       try {
         const response = await authService.login(payload)
@@ -72,19 +75,34 @@ export const useAuthStore = create<AuthState>((set, get) => {
       }
     },
 
-    logout: () => {
-      forceLogoutAndRedirect()
-      set({
-        user: null,
-        accessToken: null,
-        refreshToken: null,
-        isAuthenticated: false,
-        isLoading: false,
-      })
+    logout: async () => {
+      const refreshToken = get().refreshToken || localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN)
+      const accessToken = get().accessToken || localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN)
+      try {
+        if (refreshToken || accessToken) {
+          await Promise.race([
+            authService.logout(refreshToken),
+            new Promise<void>(resolve => window.setTimeout(resolve, 1500)),
+          ])
+        }
+      } catch {
+        // Ignore remote logout errors so local session cleanup always succeeds
+      } finally {
+        clearActivityCache()
+        forceLogoutAndRedirect()
+        set({
+          user: null,
+          accessToken: null,
+          refreshToken: null,
+          isAuthenticated: false,
+          isLoading: false,
+        })
+      }
     },
 
     fetchCurrentUser: async () => {
       try {
+        const prevUser = get().user
         const currentUser = await authService.getCurrentUser()
         const userSummary: UserSummary = {
           id: currentUser.id,
@@ -93,6 +111,17 @@ export const useAuthStore = create<AuthState>((set, get) => {
           fullName: currentUser.fullName,
           avatar: currentUser.avatar,
           role: currentUser.role,
+          dealerId: currentUser.dealerId,
+          dealerName: currentUser.dealerName,
+          dealerCode: currentUser.dealerCode,
+        }
+        if (
+          prevUser &&
+          (prevUser.id !== userSummary.id ||
+            prevUser.role !== userSummary.role ||
+            prevUser.dealerId !== userSummary.dealerId)
+        ) {
+          clearActivityCache()
         }
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userSummary))
         set({ user: userSummary, isAuthenticated: true })

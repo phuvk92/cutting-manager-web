@@ -5,7 +5,8 @@
   "sections": {
     "overview": "OVERVIEW",
     "platform": "PLATFORM & ACCOUNTS",
-    "dataCenter": "DATA CENTER"
+    "dataCenter": "DATA CENTER",
+    "activityHistory": "Activity History"
   },
   "items": {
     "dashboard": "Dashboard",
@@ -18,7 +19,12 @@
     "partLibraryCategories": "Pattern Categories",
     "savedFiles": "Saved Files",
     "bulkUpload": "Bulk Upload",
-    "shareManagement": "Share Management"
+    "shareManagement": "Share Management",
+    "activityOverview": "Overview",
+    "activityAll": "All Activities",
+    "activitySvg": "SVG Activity",
+    "activityTransactions": "Credit Transactions",
+    "activityLogins": "Logins & Devices"
   },
   "serverStatus": {
     "title": "Server",

@@ -1,0 +1,117 @@
+{
+  "title": "Lịch sử hoạt động",
+  "subtitleAdmin": "Giám sát toàn bộ hoạt động API V2, giao dịch lượt cắt, hoạt động SVG và phiên đăng nhập toàn hệ thống (UTC+7)",
+  "subtitleDealer": "Giám sát hoạt động của các người dùng thuộc đại lý của bạn (UTC+7)",
+  "dealerScopeBadge": "Phạm vi đại lý: {{name}}",
+  "globalScopeBadge": "Phạm vi: Toàn hệ thống",
+  "noData": "Chưa có dữ liệu",
+  "missingApiTooltip": "Backend chưa cung cấp API V2 hoặc dữ liệu tổng hợp cho chỉ số này",
+  "tabs": {
+    "overview": "Tổng quan",
+    "all": "Tất cả hoạt động",
+    "svg": "Hoạt động SVG",
+    "transactions": "Giao dịch lượt cắt",
+    "logins": "Đăng nhập & Thiết bị"
+  },
+  "blockers": {
+    "title": "Phạm vi dữ liệu API V2 hiện có từ Backend",
+    "adminNote": "Đã tích hợp dữ liệu thực từ Audit Log V2 (/api/admin/audit/v2), Cut Quota Ledger (/api/admin/cut-quota/ledger), Share Activity (/api/admin/shares/activity-history), User Saved Files V2 (/api/admin/v2/user-files), Users & Devices. Các mục Lịch sử lệnh cắt chi tiết (/api/v1/cuts là V1 & chỉ scope theo máy), Nhật ký mở mẫu kho thiết kế (OPEN_FILE chỉ có ở V1 /api/audit-logs) và biểu đồ chuỗi thời gian chưa có API V2 từ Backend nên hiển thị 'Không có dữ liệu'.",
+    "dealerNote": "Vì yêu cầu bảo mật Multi-Tenant & chỉ sử dụng API V2: Đại lý hiện xem được Tổng quan phạm vi đại lý, Bản lưu SVG V2 (/api/agent/v2/user-files), và Đăng nhập & Thiết bị của user thuộc đại lý (/api/users, /api/devices). Backend chưa cung cấp API V2 theo đại lý cho Audit Log V2, Sổ cái giao dịch lượt cắt, Lịch sử lệnh cắt và Lịch sử mở mẫu SVG."
+  },
+  "cards": {
+    "totalUsers": "Tổng số User",
+    "activeDevicesNow": "Thiết bị hoạt động (15p)",
+    "totalDealers": "Tổng số đại lý",
+    "activeDealers": "Đại lý đang hoạt động",
+    "v2SavedFiles": "Bản SVG V2 đã lưu",
+    "apiV2Requests": "Lượt gọi API V2",
+    "cutQuotaConsumed": "Lượt cắt đã tiêu thụ",
+    "cutQuotaAllocated": "Tổng lượt cắt đã cấp",
+    "cutQuotaRefunded": "Tổng lượt cắt đã hoàn",
+    "cutSuccess": "Lệnh cắt thành công",
+    "cutFailed": "Lệnh cắt thất bại",
+    "svgOpenEvents": "Lượt mở file SVG",
+    "registeredDevices": "Thiết bị đã đăng ký",
+    "staleDevices": "Thiết bị > 30 ngày không thấy",
+    "shareViews": "Lượt preview chia sẻ SVG",
+    "shareDownloads": "Lượt tải chia sẻ SVG",
+    "cutQuotaRemaining": "Lượt cắt còn lại"
+  },
+  "filters": {
+    "datePreset": "Khoảng thời gian",
+    "presets": {
+      "all": "Toàn bộ thời gian",
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "last7days": "7 ngày gần nhất",
+      "last30days": "30 ngày gần nhất",
+      "thisMonth": "Tháng này",
+      "lastMonth": "Tháng trước",
+      "custom": "Tùy chỉnh"
+    },
+    "searchPlaceholder": "Tìm username, file SVG, request ID, endpoint, thiết bị...",
+    "dealerPlaceholder": "Tất cả đại lý",
+    "userPlaceholder": "Lọc theo username",
+    "methodPlaceholder": "HTTP Method",
+    "statusPlaceholder": "Trạng thái",
+    "statusAll": "Tất cả trạng thái",
+    "statusSuccess": "Thành công",
+    "statusFail": "Thất bại",
+    "statusRefunded": "Đã hoàn",
+    "txTypePlaceholder": "Loại giao dịch",
+    "txTypes": {
+      "ALLOCATE": "Cộng lượt (ALLOCATE)",
+      "CONSUME": "Trừ lượt (CONSUME)",
+      "REFUND": "Hoàn lượt (REFUND)",
+      "ADJUST": "Điều chỉnh (ADJUST)"
+    },
+    "shareActionPlaceholder": "Loại truy cập SVG",
+    "apply": "Áp dụng bộ lọc",
+    "reset": "Xóa bộ lọc",
+    "refresh": "Làm mới",
+    "exportCsv": "Xuất Excel/CSV",
+    "columnsSetting": "Tùy chỉnh cột"
+  },
+  "table": {
+    "stt": "STT",
+    "time": "Thời gian (UTC+7)",
+    "username": "Username",
+    "userId": "User ID",
+    "dealer": "Đại lý",
+    "activity": "Hoạt động",
+    "endpoint": "Endpoint / Tài nguyên",
+    "client": "Thiết bị / Client",
+    "status": "Trạng thái",
+    "latency": "Độ trễ",
+    "actions": "Thao tác",
+    "detail": "Chi tiết",
+    "totalRecords": "Tổng {{total}} bản ghi"
+  },
+  "drawer": {
+    "title": "Chi tiết bản ghi hoạt động",
+    "secActivity": "Thông tin hoạt động",
+    "secUser": "Thông tin người dùng",
+    "secSvg": "Thông tin SVG",
+    "secCredit": "Thông tin lượt cắt",
+    "secDevice": "Thông tin thiết bị & Mạng",
+    "secError": "Thông tin lỗi",
+    "securityFooter": "Chính sách bảo mật: Không hiển thị mật khẩu, JWT, Access Token, Refresh Token hoặc API Key."
+  },
+  "userDetail": {
+    "drawerTitle": "Lịch sử hoạt động của {{username}}",
+    "tabInfo": "Thông tin tài khoản",
+    "tabActivity": "Lịch sử hoạt động",
+    "lastLogin": "Đăng nhập gần nhất",
+    "savedFilesV2": "Bản SVG V2 đã lưu",
+    "devicesCount": "Thiết bị đã đăng ký",
+    "cutConsumed": "Lượt cắt tiêu thụ (từ sổ cái)",
+    "openFullHistory": "Mở trang lịch sử đầy đủ"
+  },
+  "dealerDetail": {
+    "tabInfo": "Thông tin & Gói đại lý",
+    "tabActivity": "Lịch sử hoạt động",
+    "exportDealerCsv": "Xuất báo cáo đại lý (CSV)"
+  },
+  "emptyHistory": "Chưa có lịch sử hoạt động",
+  "retry": "Thử lại"
+}

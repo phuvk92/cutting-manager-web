@@ -24,21 +24,27 @@ import {
   ShopOutlined,
   StopOutlined,
   KeyOutlined,
+  HistoryOutlined,
 } from '@ant-design/icons'
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table'
 import { useTranslation } from 'react-i18next'
 import { User, UserFilterParams, UserStats } from '@/types/user'
 import { Dealer } from '@/types/dealer'
 import { dealerService } from '@/services/dealers/dealerService'
-import { Role } from '@/types/auth'
+import { PresenceStatus, Role, SessionStatus } from '@/types/auth'
 import { userService } from '@/services/users/userService'
 import { formatDateTime } from '@/utils/formatters'
 import { RoleTag } from '@/components/common/RoleTag'
 import { StatusTag } from '@/components/common/StatusTag'
+import { PresenceTag, SessionStatusTag } from '@/components/common/SessionStatusTags'
+import { formatLastLoginVietnam } from '@/utils/activityTime'
 import { UserModal } from './UserModal'
 import { ResetPasswordModal } from './ResetPasswordModal'
 import { DealerPackageBanner } from '@/features/dealers/DealerPackageBanner'
+import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/stores/authStore'
+import { useActivityScope } from '@/features/activityHistory/ActivityPermissionGuard'
+import { UserActivityDrawer } from '@/features/activityHistory/UserActivityPanel'
 import { extractErrorMessage } from '@/utils/error'
 import dayjs from 'dayjs'
 
@@ -49,7 +55,9 @@ export interface UserListProps {
 
 export const UserList: React.FC<UserListProps> = ({ onStatsChange, onStatsLoading }) => {
   const { t } = useTranslation(['users', 'common'])
+  const navigate = useNavigate()
   const { user: currentUser } = useAuthStore()
+  const activityScope = useActivityScope()
   const isAdmin = currentUser?.role === 'ADMIN'
 
   // Data state
@@ -65,6 +73,8 @@ export const UserList: React.FC<UserListProps> = ({ onStatsChange, onStatsLoadin
   const [selectedRole, setSelectedRole] = useState<Role | undefined>(undefined)
   const [selectedEnabled, setSelectedEnabled] = useState<boolean | undefined>(undefined)
   const [selectedExpiration, setSelectedExpiration] = useState<string | undefined>(undefined)
+  const [selectedPresence, setSelectedPresence] = useState<PresenceStatus | undefined>(undefined)
+  const [selectedSession, setSelectedSession] = useState<SessionStatus | undefined>(undefined)
   const [dealers, setDealers] = useState<Dealer[]>([])
   const [selectedDealerId, setSelectedDealerId] = useState<number | undefined>(undefined)
 
@@ -84,6 +94,7 @@ export const UserList: React.FC<UserListProps> = ({ onStatsChange, onStatsLoadin
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
   const [resetModalOpen, setResetModalOpen] = useState(false)
   const [resetUser, setResetUser] = useState<User | null>(null)
+  const [activityUser, setActivityUser] = useState<User | null>(null)
 
   const fetchUsers = useCallback(async () => {
     setLoading(true)
@@ -101,6 +112,8 @@ export const UserList: React.FC<UserListProps> = ({ onStatsChange, onStatsLoadin
       if (selectedEnabled !== undefined) params.enabled = selectedEnabled
       if (selectedExpiration) params.expirationStatus = selectedExpiration
       if (selectedDealerId !== undefined) params.dealerId = selectedDealerId
+      if (selectedPresence) params.presenceStatus = selectedPresence
+      if (selectedSession) params.sessionStatus = selectedSession
 
       const [res, statsRes] = await Promise.all([
         userService.getUsers(params),
@@ -128,7 +141,7 @@ export const UserList: React.FC<UserListProps> = ({ onStatsChange, onStatsLoadin
       setLoading(false)
       onStatsLoading?.(false)
     }
-  }, [page, pageSize, usernameInput, emailInput, selectedRole, selectedEnabled, selectedExpiration, selectedDealerId, sortBy, sortDirection, t, onStatsChange, onStatsLoading])
+  }, [page, pageSize, usernameInput, emailInput, selectedRole, selectedEnabled, selectedExpiration, selectedDealerId, selectedPresence, selectedSession, sortBy, sortDirection, t, onStatsChange, onStatsLoading])
 
   useEffect(() => {
     fetchUsers()
@@ -155,6 +168,8 @@ export const UserList: React.FC<UserListProps> = ({ onStatsChange, onStatsLoadin
     setSelectedRole(undefined)
     setSelectedEnabled(undefined)
     setSelectedExpiration(undefined)
+    setSelectedPresence(undefined)
+    setSelectedSession(undefined)
     setPage(0)
 
     if (!hasActiveFilters) {
@@ -261,8 +276,15 @@ export const UserList: React.FC<UserListProps> = ({ onStatsChange, onStatsLoadin
               </span>
               {record.id === currentUser?.id && <Tag color="gold">{t('userList.you')}</Tag>}
             </div>
-            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11.5, color: '#6E6D68' }}>
-              @{record.username}
+            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11.5, color: '#2563EB' }}>
+              <button
+                type="button"
+                onClick={() => setActivityUser(record)}
+                style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', color: '#2563EB', font: 'inherit' }}
+                title="Xem lịch sử hoạt động"
+              >
+                @{record.username}
+              </button>
             </div>
           </div>
         </div>
@@ -380,6 +402,32 @@ export const UserList: React.FC<UserListProps> = ({ onStatsChange, onStatsLoadin
       },
     },
     {
+      title: 'Hiện diện / Phiên',
+      key: 'presenceSession',
+      width: 190,
+      render: (_: unknown, record: User) => (
+        <Space direction="vertical" size={4}>
+          <PresenceTag status={record.presenceStatus} verified={record.sessionVerified} />
+          <SessionStatusTag status={record.sessionStatus} verified={record.sessionVerified} />
+        </Space>
+      ),
+    },
+    {
+      title: 'Đăng nhập gần nhất (UTC+7)',
+      dataIndex: 'lastLoginAt',
+      key: 'lastLoginAt',
+      width: 175,
+      sorter: true,
+      render: (dateStr?: string | null) =>
+        dateStr ? (
+          <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, color: '#111827' }}>
+            {formatLastLoginVietnam(dateStr)}
+          </span>
+        ) : (
+          <span style={{ fontSize: 12, color: '#8A8983' }}>Chưa ghi nhận đăng nhập</span>
+        ),
+    },
+    {
       title: t('columns.createdAt'),
       dataIndex: 'createdAt',
       key: 'createdAt',
@@ -394,13 +442,23 @@ export const UserList: React.FC<UserListProps> = ({ onStatsChange, onStatsLoadin
     {
       title: t('columns.actions'),
       key: 'actions',
-      width: 140,
+      width: 175,
       align: 'center',
       render: (_: unknown, record: User) => {
         const isSelf = record.id === currentUser?.id
 
         return (
           <Space size="small">
+            {activityScope && (activityScope.role === 'ADMIN' || activityScope.role === 'AGENT') && (
+              <Tooltip title="Lịch sử hoạt động">
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<HistoryOutlined style={{ color: '#2563EB' }} />}
+                  onClick={() => setActivityUser(record)}
+                />
+              </Tooltip>
+            )}
             <Tooltip title={t('userList.editTooltip')}>
               <Button
                 type="text"
@@ -544,6 +602,31 @@ export const UserList: React.FC<UserListProps> = ({ onStatsChange, onStatsLoadin
               <Select.Option value="NO_EXPIRATION">{t('userList.noExpiration')}</Select.Option>
             </Select>
           </Col>
+          <Col xs={12} sm={6} md={3} lg={3}>
+            <Select
+              placeholder="Hiện diện"
+              value={selectedPresence}
+              onChange={val => setSelectedPresence(val)}
+              allowClear
+              style={{ width: '100%' }}
+            >
+              <Select.Option value="ONLINE">Online</Select.Option>
+              <Select.Option value="OFFLINE">Offline</Select.Option>
+            </Select>
+          </Col>
+          <Col xs={12} sm={6} md={3} lg={3}>
+            <Select
+              placeholder="Trạng thái phiên"
+              value={selectedSession}
+              onChange={val => setSelectedSession(val)}
+              allowClear
+              style={{ width: '100%' }}
+            >
+              <Select.Option value="AUTHENTICATED">Phiên hiệu lực</Select.Option>
+              <Select.Option value="LOGGED_OUT">Đã đăng xuất</Select.Option>
+              <Select.Option value="EXPIRED">Hết hạn</Select.Option>
+            </Select>
+          </Col>
           <Col xs={24} sm={6} md={isAdmin ? 3 : 3} lg={isAdmin ? 3 : 3} style={{ display: 'flex', justifyContent: 'flex-end', marginLeft: 'auto' }}>
             <Space size={8}>
               <Tooltip title={t('userList.search')}>
@@ -614,6 +697,18 @@ export const UserList: React.FC<UserListProps> = ({ onStatsChange, onStatsLoadin
         open={resetModalOpen}
         user={resetUser}
         onClose={() => setResetModalOpen(false)}
+      />
+
+      <UserActivityDrawer
+        open={activityUser !== null}
+        scope={activityScope}
+        user={activityUser}
+        onClose={() => setActivityUser(null)}
+        onOpenFullHistory={u => {
+          setActivityUser(null)
+          const tab = isAdmin ? 'all' : 'svg'
+          navigate(`/activity-history/${tab}?username=${encodeURIComponent(u.username)}&userId=${u.id}`)
+        }}
       />
     </div>
   )

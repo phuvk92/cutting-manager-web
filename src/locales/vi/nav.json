@@ -5,7 +5,8 @@
   "sections": {
     "overview": "TỔNG QUAN",
     "platform": "NỀN TẢNG & TÀI KHOẢN",
-    "dataCenter": "DATA CENTER"
+    "dataCenter": "DATA CENTER",
+    "activityHistory": "Lịch sử hoạt động"
   },
   "items": {
     "dashboard": "Bảng tổng quan",
@@ -18,7 +19,12 @@
     "partLibraryCategories": "Danh mục kho mẫu & part",
     "savedFiles": "Bản đã lưu",
     "bulkUpload": "Nạp mẫu hàng loạt",
-    "shareManagement": "Quản lý chia sẻ file"
+    "shareManagement": "Quản lý chia sẻ file",
+    "activityOverview": "Tổng quan",
+    "activityAll": "Tất cả hoạt động",
+    "activitySvg": "Hoạt động SVG",
+    "activityTransactions": "Giao dịch lượt cắt",
+    "activityLogins": "Đăng nhập & Thiết bị"
   },
   "serverStatus": {
     "title": "Máy chủ",

@@ -1,0 +1,117 @@
+{
+  "title": "Activity History",
+  "subtitleAdmin": "Monitor all API V2 activity, cut quota transactions, SVG activity, and user login sessions across the system (UTC+7)",
+  "subtitleDealer": "Monitor user activity within your authorized dealer scope (UTC+7)",
+  "dealerScopeBadge": "Dealer Scope: {{name}}",
+  "globalScopeBadge": "Scope: Global System",
+  "noData": "No data yet",
+  "missingApiTooltip": "Backend has not provided an API V2 or aggregate endpoint for this metric yet",
+  "tabs": {
+    "overview": "Overview",
+    "all": "All Activities",
+    "svg": "SVG Activity",
+    "transactions": "Credit Transactions",
+    "logins": "Logins & Devices"
+  },
+  "blockers": {
+    "title": "Available Backend API V2 Coverage",
+    "adminNote": "Backed by live Audit Log V2 (/api/admin/audit/v2), Cut Quota Ledger (/api/admin/cut-quota/ledger), Share Activity (/api/admin/shares/activity-history), User Saved Files V2 (/api/admin/v2/user-files), Users & Devices. Detailed Cutting Jobs (/api/v1/cuts is V1 & device-scoped only), Catalog SVG Open Events (V1 /api/audit-logs only), and time-series chart endpoints do not yet exist in API V2 and show 'No data'.",
+    "dealerNote": "Enforcing Multi-Tenant Security & V2-only policy: Dealers can view Dealer Overview, V2 Saved SVG Files (/api/agent/v2/user-files), and User Logins & Devices (/api/users, /api/devices). Backend has not yet exposed Dealer-scoped API V2 endpoints for Audit Log V2, Credit Ledger, Cutting Jobs, or SVG Open Logs."
+  },
+  "cards": {
+    "totalUsers": "Total Users",
+    "activeDevicesNow": "Active Devices (15m)",
+    "totalDealers": "Total Dealers",
+    "activeDealers": "Active Dealers",
+    "v2SavedFiles": "V2 Saved SVG Files",
+    "apiV2Requests": "API V2 Requests",
+    "cutQuotaConsumed": "Cuts Consumed",
+    "cutQuotaAllocated": "Total Cuts Allocated",
+    "cutQuotaRefunded": "Total Cuts Refunded",
+    "cutSuccess": "Successful Cuts",
+    "cutFailed": "Failed Cuts",
+    "svgOpenEvents": "SVG Open Events",
+    "registeredDevices": "Registered Devices",
+    "staleDevices": "Stale Devices (>30d)",
+    "shareViews": "SVG Share Previews",
+    "shareDownloads": "SVG Share Downloads",
+    "cutQuotaRemaining": "Remaining Cuts"
+  },
+  "filters": {
+    "datePreset": "Date Range",
+    "presets": {
+      "all": "All Time",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "last7days": "Last 7 Days",
+      "last30days": "Last 30 Days",
+      "thisMonth": "This Month",
+      "lastMonth": "Last Month",
+      "custom": "Custom Range"
+    },
+    "searchPlaceholder": "Search username, SVG file, request ID, endpoint, device...",
+    "dealerPlaceholder": "All Dealers",
+    "userPlaceholder": "Filter by username",
+    "methodPlaceholder": "HTTP Method",
+    "statusPlaceholder": "Status",
+    "statusAll": "All Statuses",
+    "statusSuccess": "Success",
+    "statusFail": "Failed",
+    "statusRefunded": "Refunded",
+    "txTypePlaceholder": "Transaction Type",
+    "txTypes": {
+      "ALLOCATE": "Allocate (ALLOCATE)",
+      "CONSUME": "Deduct (CONSUME)",
+      "REFUND": "Refund (REFUND)",
+      "ADJUST": "Adjust (ADJUST)"
+    },
+    "shareActionPlaceholder": "SVG Access Type",
+    "apply": "Apply Filters",
+    "reset": "Clear Filters",
+    "refresh": "Refresh",
+    "exportCsv": "Export Excel/CSV",
+    "columnsSetting": "Columns"
+  },
+  "table": {
+    "stt": "#",
+    "time": "Timestamp (UTC+7)",
+    "username": "Username",
+    "userId": "User ID",
+    "dealer": "Dealer",
+    "activity": "Activity",
+    "endpoint": "Endpoint / Resource",
+    "client": "Device / Client",
+    "status": "Status",
+    "latency": "Latency",
+    "actions": "Actions",
+    "detail": "Details",
+    "totalRecords": "Total {{total}} records"
+  },
+  "drawer": {
+    "title": "Activity Record Details",
+    "secActivity": "Activity Info",
+    "secUser": "User Info",
+    "secSvg": "SVG Info",
+    "secCredit": "Credit / Quota Info",
+    "secDevice": "Device & Network Info",
+    "secError": "Error Info",
+    "securityFooter": "Security Policy: Passwords, JWTs, Access Tokens, Refresh Tokens, and API Keys are never displayed."
+  },
+  "userDetail": {
+    "drawerTitle": "Activity History: {{username}}",
+    "tabInfo": "Account Info",
+    "tabActivity": "Activity History",
+    "lastLogin": "Last Login",
+    "savedFilesV2": "V2 Saved SVGs",
+    "devicesCount": "Registered Devices",
+    "cutConsumed": "Cuts Consumed (Ledger)",
+    "openFullHistory": "Open Full Activity History"
+  },
+  "dealerDetail": {
+    "tabInfo": "Dealer Info & Package",
+    "tabActivity": "Activity History",
+    "exportDealerCsv": "Export Dealer Report (CSV)"
+  },
+  "emptyHistory": "No activity history yet",
+  "retry": "Retry"
+}

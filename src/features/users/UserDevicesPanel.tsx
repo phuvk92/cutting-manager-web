@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { Button, Tag, Spin, message } from 'antd'
+import { Button, Spin, message } from 'antd'
 import { DesktopOutlined, ReloadOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { UserDevice } from '@/types/user'
@@ -7,6 +7,13 @@ import { userService } from '@/services/users/userService'
 import { extractErrorMessage } from '@/utils/error'
 import { formatDateTime } from '@/utils/formatters'
 import { DeviceRevokeButton } from '@/features/devices/DeviceRevokeButton'
+import {
+  ClientTypeTag,
+  DeviceLicenseTag,
+  PresenceTag,
+  SessionStatusTag,
+} from '@/components/common/SessionStatusTags'
+import { formatVietnamDateTime } from '@/utils/activityTime'
 
 interface UserDevicesPanelProps {
   userId: number
@@ -117,13 +124,22 @@ export const UserDevicesPanel: React.FC<UserDevicesPanelProps> = ({ userId, user
                     {d.name || t('userDevices.unnamedDevice')}
                   </span>
                   {d.platform && <span style={{ color: '#8A8983', fontWeight: 400 }}>· {d.platform}</span>}
-                  {d.status === 'ACTIVE' ? <Tag color="green">{t('userDevices.inUse')}</Tag> : <Tag>{t('userDevices.revoked')}</Tag>}
+                  <ClientTypeTag clientType={d.clientType || 'CUTTING_APP'} />
+                  <PresenceTag status={d.presenceStatus} />
+                  <SessionStatusTag status={d.sessionStatus} />
+                  <DeviceLicenseTag status={d.deviceStatus || d.status} />
                 </div>
                 <div style={{ fontSize: 11.5, color: '#6E6D68', marginTop: 2 }}>
                   <span style={{ fontFamily: "'IBM Plex Mono', monospace" }} title={d.deviceId}>
                     {shortId(d.deviceId)}
                   </span>
-                  {' · '}{t('userDevices.lastSeen', { time: formatDateTime(d.lastSeenAt) })}
+                  {' · '}{t('userDevices.lastSeen', { time: formatVietnamDateTime(d.lastSeenAt) })}
+                  {d.lastLogoutAt && (
+                    <>
+                      {' · Logout '}
+                      {formatVietnamDateTime(d.lastLogoutAt)}
+                    </>
+                  )}
                   {d.lastIp && (
                     <>
                       {' · IP '}

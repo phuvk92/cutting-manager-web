@@ -158,15 +158,6 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         isAdmin
       )}
       {renderNavBtn(
-        '/audit',
-        t('items.audit'),
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="8.5" />
-          <path d="M12 7.5V12l3 2" />
-        </svg>,
-        isAdmin
-      )}
-      {renderNavBtn(
         '/admin/shares',
         t('items.shareManagement'),
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -177,6 +168,71 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
         </svg>,
         isAdmin
+      )}
+
+      {/* ── LỊCH SỬ HOẠT ĐỘNG ── */}
+      {isAgentOrAdmin && (
+        <>
+          <div
+            style={{
+              padding: '18px 18px 6px',
+              font: "600 11px 'IBM Plex Sans', sans-serif",
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: '#94A3B8',
+            }}
+          >
+            {t('sections.activityHistory')}
+          </div>
+          {renderNavBtn(
+            '/activity-history/overview',
+            t('items.activityOverview'),
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 3v18h18" />
+              <path d="M7 15l4-4 4 3 5-6" />
+            </svg>,
+            isAgentOrAdmin
+          )}
+          {renderNavBtn(
+            '/activity-history/all',
+            t('items.activityAll'),
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <polyline points="12 7 12 12 15 14" />
+            </svg>,
+            isAdmin
+          )}
+          {renderNavBtn(
+            '/activity-history/svg',
+            t('items.activitySvg'),
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>,
+            isAgentOrAdmin
+          )}
+          {renderNavBtn(
+            '/activity-history/transactions',
+            t('items.activityTransactions'),
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="6" cy="6" r="3" />
+              <circle cx="6" cy="18" r="3" />
+              <line x1="20" y1="4" x2="8.12" y2="15.88" />
+              <line x1="14.47" y1="14.48" x2="20" y2="20" />
+            </svg>,
+            isAdmin
+          )}
+          {renderNavBtn(
+            '/activity-history/logins',
+            t('items.activityLogins'),
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2" y="4" width="20" height="13" rx="2" />
+              <path d="M8 20h8" />
+              <path d="M12 17v3" />
+            </svg>,
+            isAgentOrAdmin
+          )}
+        </>
       )}
 
       {/* ── DATA CENTER ── */}

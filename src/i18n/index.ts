@@ -17,6 +17,7 @@ import viBulkUpload from '@/locales/vi/bulkUpload.json'
 import viShares from '@/locales/vi/shares.json'
 import viErrors from '@/locales/vi/errors.json'
 import viProfile from '@/locales/vi/profile.json'
+import viActivityHistory from '@/locales/vi/activityHistory.json'
 
 import enCommon from '@/locales/en/common.json'
 import enNav from '@/locales/en/nav.json'
@@ -34,6 +35,7 @@ import enBulkUpload from '@/locales/en/bulkUpload.json'
 import enShares from '@/locales/en/shares.json'
 import enErrors from '@/locales/en/errors.json'
 import enProfile from '@/locales/en/profile.json'
+import enActivityHistory from '@/locales/en/activityHistory.json'
 
 export const defaultNS = 'common'
 export const resources = {
@@ -54,6 +56,7 @@ export const resources = {
     shares: viShares,
     errors: viErrors,
     profile: viProfile,
+    activityHistory: viActivityHistory,
   },
   en: {
     common: enCommon,
@@ -72,6 +75,7 @@ export const resources = {
     shares: enShares,
     errors: enErrors,
     profile: enProfile,
+    activityHistory: enActivityHistory,
   },
 } as const
 

@@ -5,6 +5,7 @@ import {
   LoginRequest,
   ChangePasswordRequest,
   MessageResponse,
+  HeartbeatResponse,
 } from '@/types/auth'
 import { User, UpdateProfileRequest } from '@/types/user'
 
@@ -20,6 +21,21 @@ export const authService = {
 
   refreshToken: async (refreshToken: string): Promise<AuthResponse> => {
     const response = await axiosClient.post<AuthResponse>(API_ENDPOINTS.REFRESH, { refreshToken })
+    return response.data
+  },
+
+  logout: async (refreshToken?: string | null): Promise<void> => {
+    await axiosClient.post(
+      API_ENDPOINTS.AUTH_LOGOUT,
+      { refreshToken: refreshToken || undefined, clientType: 'WEB' },
+      { timeout: 2500 }
+    )
+  },
+
+  heartbeat: async (): Promise<HeartbeatResponse> => {
+    const response = await axiosClient.post<HeartbeatResponse>(API_ENDPOINTS.SESSIONS_HEARTBEAT, {
+      clientType: 'WEB',
+    })
     return response.data
   },
 
