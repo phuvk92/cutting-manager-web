@@ -169,6 +169,16 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         </svg>,
         isAdmin
       )}
+      {renderNavBtn(
+        '/dealer-settings',
+        t('items.dealerSettings'),
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <circle cx="8.5" cy="9.5" r="1.5" />
+          <path d="m21 15-4.5-4.5a1.5 1.5 0 0 0-2.1 0L7 18" />
+        </svg>,
+        isAgent
+      )}
 
       {/* ── LỊCH SỬ HOẠT ĐỘNG ── */}
       {isAgentOrAdmin && (
@@ -229,6 +239,16 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               <rect x="2" y="4" width="20" height="13" rx="2" />
               <path d="M8 20h8" />
               <path d="M12 17v3" />
+            </svg>,
+            isAgentOrAdmin
+          )}
+          {renderNavBtn(
+            '/activity-history/logo',
+            t('items.activityLogo'),
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <circle cx="8.5" cy="9.5" r="1.5" />
+              <path d="m21 15-4.5-4.5a1.5 1.5 0 0 0-2.1 0L7 18" />
             </svg>,
             isAgentOrAdmin
           )}

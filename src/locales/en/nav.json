@@ -24,7 +24,9 @@
     "activityAll": "All Activities",
     "activitySvg": "SVG Activity",
     "activityTransactions": "Credit Transactions",
-    "activityLogins": "Logins & Devices"
+    "activityLogins": "Logins & Devices",
+    "dealerSettings": "Dealer Settings",
+    "activityLogo": "Dealer Logos"
   },
   "serverStatus": {
     "title": "Server",

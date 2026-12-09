@@ -11,7 +11,8 @@
     "all": "All Activities",
     "svg": "SVG Activity",
     "transactions": "Credit Transactions",
-    "logins": "Logins & Devices"
+    "logins": "Logins & Devices",
+    "logo": "Dealer Logos"
   },
   "blockers": {
     "title": "Available Backend API V2 Coverage",

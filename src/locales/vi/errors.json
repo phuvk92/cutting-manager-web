@@ -75,7 +75,11 @@
     "USER_NOT_FOUND": "Không tìm thấy tài khoản người dùng.",
     "DATABASE_ERROR": "Đã xảy ra lỗi cơ sở dữ liệu. Vui lòng thử lại sau.",
     "KEYCLOAK_ERROR": "Không thể xử lý yêu cầu với dịch vụ xác thực. Vui lòng thử lại sau.",
-    "DEALER_CODE_ALREADY_EXISTS": "Mã đại lý đã được sử dụng bởi đại lý khác."
+    "DEALER_CODE_ALREADY_EXISTS": "Mã đại lý đã được sử dụng bởi đại lý khác.",
+    "DEALER_NOT_LINKED": "Tài khoản đại lý này chưa được liên kết với đại lý nào. Vui lòng liên hệ Quản trị viên để gán đại lý.",
+    "DEALER_LOGO_NOT_FOUND": "Đại lý chưa cấu hình logo riêng.",
+    "DEALER_LOGO_TOO_LARGE": "File logo vượt quá dung lượng tối đa cho phép (2 MB).",
+    "DEALER_LOGO_INVALID": "File logo không hợp lệ hoặc định dạng không được hỗ trợ."
   },
   "USERNAME_REQUIRED": "Vui lòng nhập tên đăng nhập.",
   "USERNAME_CONTAINS_WHITESPACE": "Tên đăng nhập không được chứa khoảng trắng",
@@ -91,5 +95,9 @@
   "KEYCLOAK_ERROR": "Không thể xử lý yêu cầu với dịch vụ xác thực. Vui lòng thử lại sau.",
   "DEALER_CODE_ALREADY_EXISTS": "Mã đại lý đã được sử dụng bởi đại lý khác.",
   "UNAUTHORIZED": "Phiên đăng nhập đã hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại.",
-  "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này."
+  "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này.",
+  "DEALER_NOT_LINKED": "Tài khoản đại lý này chưa được liên kết với đại lý nào. Vui lòng liên hệ Quản trị viên để gán đại lý.",
+  "DEALER_LOGO_NOT_FOUND": "Đại lý chưa cấu hình logo riêng.",
+  "DEALER_LOGO_TOO_LARGE": "File logo vượt quá dung lượng tối đa cho phép (2 MB).",
+  "DEALER_LOGO_INVALID": "File logo không hợp lệ hoặc định dạng không được hỗ trợ."
 }

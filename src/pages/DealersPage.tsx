@@ -14,14 +14,15 @@ import {
 } from '@ant-design/icons'
 import { Popconfirm, message, Tooltip, Input, Spin, Empty } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { Dealer, DealerStats } from '@/types/dealer'
+import { Dealer, DealerLogoMetadata, DealerStats } from '@/types/dealer'
 import { dealerService } from '@/services/dealers/dealerService'
 import { DealerModal } from '@/features/dealers/DealerModal'
 import { DealerDetailDrawer } from '@/features/dealers/DealerDetailDrawer'
+import { DealerLogoThumbnail } from '@/components/dealers/DealerLogoThumbnail'
 import { extractErrorMessage } from '@/utils/error'
 
-const DEALER_TABLE_COLUMNS = '120px minmax(150px, 1.2fr) minmax(130px, 1fr) 85px 95px 145px 90px 90px 110px'
-const DEALER_TABLE_MIN_WIDTH = 1000
+const DEALER_TABLE_COLUMNS = '56px 115px minmax(150px, 1.2fr) minmax(130px, 1fr) 85px 95px 145px 90px 90px 110px'
+const DEALER_TABLE_MIN_WIDTH = 1055
 
 export const DealersPage: React.FC = () => {
   const { t } = useTranslation(['dealers', 'common'])
@@ -313,6 +314,7 @@ export const DealersPage: React.FC = () => {
               color: '#6E6D68',
             }}
           >
+            <span>Logo</span>
             <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('table.code')}</span>
             <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('table.name')}</span>
             <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('table.agentAccount')}</span>
@@ -360,6 +362,17 @@ export const DealersPage: React.FC = () => {
                     transition: 'background 0.15s ease',
                   }}
                 >
+                  {/* Logo */}
+                  <div style={{ display: 'flex', alignItems: 'center' }}>
+                    <DealerLogoThumbnail
+                      dealerId={d.id}
+                      dealerName={d.name}
+                      hasLogo={d.hasLogo}
+                      logoVersion={d.logoVersion}
+                      size={34}
+                    />
+                  </div>
+
                   {/* Mã đại lý */}
                   <div style={{ minWidth: 0, paddingRight: 8 }}>
                     <Tooltip title={d.code} placement="topLeft">
@@ -673,6 +686,26 @@ export const DealersPage: React.FC = () => {
         onClose={() => {
           setDetailDrawerOpen(false)
           setDetailDealer(null)
+        }}
+        onLogoChanged={(logo: DealerLogoMetadata) => {
+          setDetailDealer(prev =>
+            prev && prev.id === logo.dealerId
+              ? {
+                  ...prev,
+                  hasLogo: logo.hasLogo,
+                  logoUrl: logo.logoUrl,
+                  logoVersion: logo.logoVersion,
+                  logoOriginalFilename: logo.originalFilename,
+                  logoContentType: logo.contentType,
+                  logoFileSize: logo.fileSize,
+                  logoWidth: logo.width,
+                  logoHeight: logo.height,
+                  logoUpdatedAt: logo.logoUpdatedAt,
+                  logoUpdatedBy: logo.logoUpdatedBy,
+                }
+              : prev
+          )
+          fetchDealers()
         }}
       />
     </div>

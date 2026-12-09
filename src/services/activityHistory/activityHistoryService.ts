@@ -24,7 +24,7 @@ import {
   UserSessionDetailV2,
 } from '@/types/activityHistory'
 import { AuditLogV2Filter, AuditLogV2PageResponse } from '@/types/auditV2'
-import { Dealer, DealerPackageResponse } from '@/types/dealer'
+import { Dealer, DealerLogoEvent, DealerPackageResponse } from '@/types/dealer'
 import { UserDevice, UserStats } from '@/types/user'
 import {
   buildScopeKey,
@@ -646,5 +646,41 @@ export const activityHistoryService = {
       setCachedValue(scopeKey, cacheKey, result)
     }
     return result
+  },
+
+  async getDealerLogoHistory(
+    scope: ActivityScope,
+    params: { dealerId?: number; action?: string; page?: number; size?: number },
+    signal?: AbortSignal
+  ): Promise<PageResponse<DealerLogoEvent>> {
+    assertAdminOrAgent(scope, 'getDealerLogoHistory')
+    if (scope.role === 'ADMIN') {
+      const { data } = await axiosClient.get<PageResponse<DealerLogoEvent>>(
+        API_ENDPOINTS.DEALER_LOGO_HISTORY,
+        {
+          params: cleanParams({
+            dealerId: params.dealerId,
+            action: params.action,
+            page: params.page ?? 0,
+            size: params.size ?? 20,
+          }),
+          signal,
+        }
+      )
+      return data
+    }
+
+    const { data } = await axiosClient.get<PageResponse<DealerLogoEvent>>(
+      API_ENDPOINTS.DEALER_ME_LOGO_HISTORY,
+      {
+        params: cleanParams({
+          action: params.action,
+          page: params.page ?? 0,
+          size: params.size ?? 20,
+        }),
+        signal,
+      }
+    )
+    return data
   },
 }

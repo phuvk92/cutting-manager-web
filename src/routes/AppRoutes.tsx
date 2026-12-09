@@ -17,6 +17,7 @@ const UsersPage = lazy(() => import('@/pages/UsersPage').then(m => ({ default: m
 const AdminSharesPage = lazy(() => import('@/pages/AdminSharesPage').then(m => ({ default: m.AdminSharesPage })))
 const ActivityHistoryPage = lazy(() => import('@/pages/ActivityHistoryPage').then(m => ({ default: m.ActivityHistoryPage })))
 const DealersPage = lazy(() => import('@/pages/DealersPage').then(m => ({ default: m.DealersPage })))
+const DealerSettingsPage = lazy(() => import('@/pages/DealerSettingsPage').then(m => ({ default: m.DealerSettingsPage })))
 const SessionsPage = lazy(() => import('@/pages/SessionsPage').then(m => ({ default: m.SessionsPage })))
 const BulkUploadPage = lazy(() => import('@/pages/BulkUploadPage').then(m => ({ default: m.BulkUploadPage })))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })))
@@ -53,6 +54,11 @@ export const AppRoutes: React.FC = () => {
               <Route path="/users" element={<UsersPage />} />
               <Route path="/activity-history" element={<Navigate to="/activity-history/overview" replace />} />
               <Route path="/activity-history/:tab" element={<ActivityHistoryPage />} />
+            </Route>
+
+            {/* Agent (Dealer Portal) only routes */}
+            <Route element={<ProtectedRoute allowedRoles={['AGENT']} />}>
+              <Route path="/dealer-settings" element={<DealerSettingsPage />} />
             </Route>
 
             {/* Admin only routes */}

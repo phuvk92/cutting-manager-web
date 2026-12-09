@@ -30,8 +30,55 @@ export interface Dealer {
   packageExpiryDate?: string | null
   packageStatus?: 'ACTIVE' | 'EXPIRED' | 'SUSPENDED' | string
   packageExpired?: boolean
+  hasLogo?: boolean
+  logoUrl?: string | null
+  logoVersion?: number
+  logoOriginalFilename?: string | null
+  logoContentType?: string | null
+  logoFileSize?: number | null
+  logoWidth?: number | null
+  logoHeight?: number | null
+  logoUpdatedAt?: string | null
+  logoUpdatedBy?: string | null
   createdAt?: string
   updatedAt?: string
+}
+
+export interface DealerLogoMetadata {
+  dealerId: number
+  dealerCode: string
+  dealerName: string
+  hasLogo: boolean
+  logoUrl: string | null
+  downloadUrl: string | null
+  originalFilename: string | null
+  contentType: string | null
+  fileSize: number | null
+  width: number | null
+  height: number | null
+  logoVersion: number
+  etag: string | null
+  logoUpdatedAt: string | null
+  logoUpdatedBy: string | null
+  maxFileSizeBytes: number
+}
+
+export interface DealerLogoEvent {
+  id: number
+  dealerId: number
+  dealerCode?: string | null
+  dealerName?: string | null
+  actorUserId?: number | null
+  actorUsername?: string | null
+  actorRole?: string | null
+  action: 'DEALER_LOGO_CREATED' | 'DEALER_LOGO_UPDATED' | 'DEALER_LOGO_DELETED' | string
+  logoVersion: number
+  result: string
+  originalFilename?: string | null
+  contentType?: string | null
+  fileSize?: number | null
+  details?: string | null
+  createdAt: string
 }
 
 export interface CreateDealerRequest {

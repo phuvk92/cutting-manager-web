@@ -127,4 +127,13 @@ export const API_ENDPOINTS = {
   DEALER_MY_PACKAGE: '/dealers/my-package',
   DEALER_PACKAGE: (id: number | string) => `/dealers/${id}/package`,
   DEALER_USERS: (id: number | string) => `/dealers/${id}/users`,
+
+  // Dealer Logo V2 (AGENT self-service & ADMIN management)
+  DEALER_ME_LOGO: '/v2/dealers/me/logo',
+  DEALER_ME_LOGO_FILE: '/v2/dealers/me/logo/file',
+  DEALER_ME_LOGO_HISTORY: '/v2/dealers/me/logo/history',
+  DEALER_ADMIN_LOGO: (dealerId: number | string) => `/v2/dealers/${dealerId}/logo`,
+  DEALER_ADMIN_LOGO_FILE: (dealerId: number | string) => `/v2/dealers/${dealerId}/logo/file`,
+  DEALER_ADMIN_LOGO_HISTORY: (dealerId: number | string) => `/v2/dealers/${dealerId}/logo/history`,
+  DEALER_LOGO_HISTORY: '/v2/dealers/logo-history',
 } as const

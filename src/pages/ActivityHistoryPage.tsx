@@ -6,6 +6,7 @@ import {
   DesktopOutlined,
   FileImageOutlined,
   HistoryOutlined,
+  PictureOutlined,
   ScissorOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
@@ -22,9 +23,10 @@ import { ActivityHistoryTable } from '@/features/activityHistory/ActivityHistory
 import { SvgAccessHistoryTable } from '@/features/activityHistory/SvgAccessHistoryTable'
 import { CreditTransactionTable } from '@/features/activityHistory/CreditTransactionTable'
 import { LoginDeviceActivityTable } from '@/features/activityHistory/LoginDeviceActivityTable'
+import { DealerLogoHistoryTable } from '@/features/activityHistory/DealerLogoHistoryTable'
 import { UserActivityDrawer } from '@/features/activityHistory/UserActivityPanel'
 
-const VALID_TABS: ActivityTabKey[] = ['overview', 'all', 'svg', 'transactions', 'logins']
+const VALID_TABS: ActivityTabKey[] = ['overview', 'all', 'svg', 'transactions', 'logins', 'logo']
 
 export const ActivityHistoryPage: React.FC = () => {
   const { t } = useTranslation('activityHistory')
@@ -197,6 +199,22 @@ export const ActivityHistoryPage: React.FC = () => {
           hideDealerFilter={!isAdmin}
           onSelectUsername={handleOpenUserDrawer}
           onSelectDealer={handleSelectDealer}
+        />
+      ) : null,
+    },
+    {
+      key: 'logo',
+      label: (
+        <Space size={6}>
+          <PictureOutlined />
+          <span>{t('tabs.logo')}</span>
+        </Space>
+      ),
+      children: scope ? (
+        <DealerLogoHistoryTable
+          scope={scope}
+          initialDealerId={initialDealerId}
+          hideDealerFilter={!isAdmin}
         />
       ) : null,
     },

@@ -75,7 +75,11 @@
     "USER_NOT_FOUND": "User account not found.",
     "DATABASE_ERROR": "A database error occurred. Please try again later.",
     "KEYCLOAK_ERROR": "Failed to process request with authentication service. Please try again later.",
-    "DEALER_CODE_ALREADY_EXISTS": "Dealer code is already in use."
+    "DEALER_CODE_ALREADY_EXISTS": "Dealer code is already in use.",
+    "DEALER_NOT_LINKED": "This agent account is not linked to any dealer yet. Please contact an administrator to assign a dealer.",
+    "DEALER_LOGO_NOT_FOUND": "Dealer logo has not been configured yet.",
+    "DEALER_LOGO_TOO_LARGE": "Logo file exceeds the maximum allowed size (2 MB).",
+    "DEALER_LOGO_INVALID": "Invalid or unsupported logo file."
   },
   "USERNAME_REQUIRED": "Please enter a username.",
   "USERNAME_CONTAINS_WHITESPACE": "Username must not contain spaces",
@@ -91,5 +95,9 @@
   "KEYCLOAK_ERROR": "Failed to process request with authentication service. Please try again later.",
   "DEALER_CODE_ALREADY_EXISTS": "Dealer code is already in use.",
   "UNAUTHORIZED": "Your session has expired or is invalid. Please sign in again.",
-  "FORBIDDEN": "You do not have permission to perform this action."
+  "FORBIDDEN": "You do not have permission to perform this action.",
+  "DEALER_NOT_LINKED": "This agent account is not linked to any dealer yet. Please contact an administrator to assign a dealer.",
+  "DEALER_LOGO_NOT_FOUND": "Dealer logo has not been configured yet.",
+  "DEALER_LOGO_TOO_LARGE": "Logo file exceeds the maximum allowed size (2 MB).",
+  "DEALER_LOGO_INVALID": "Invalid or unsupported logo file."
 }

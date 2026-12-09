@@ -29,6 +29,7 @@ export type ActivityTabKey =
   | 'svg'
   | 'transactions'
   | 'logins'
+  | 'logo'
 
 export interface ActivityScope {
   role: 'ADMIN' | 'AGENT' | 'USER'

@@ -11,7 +11,8 @@
     "all": "Tất cả hoạt động",
     "svg": "Hoạt động SVG",
     "transactions": "Giao dịch lượt cắt",
-    "logins": "Đăng nhập & Thiết bị"
+    "logins": "Đăng nhập & Thiết bị",
+    "logo": "Logo đại lý"
   },
   "blockers": {
     "title": "Phạm vi dữ liệu API V2 hiện có từ Backend",

@@ -24,7 +24,9 @@
     "activityAll": "Tất cả hoạt động",
     "activitySvg": "Hoạt động SVG",
     "activityTransactions": "Giao dịch lượt cắt",
-    "activityLogins": "Đăng nhập & Thiết bị"
+    "activityLogins": "Đăng nhập & Thiết bị",
+    "dealerSettings": "Cài đặt đại lý",
+    "activityLogo": "Logo đại lý"
   },
   "serverStatus": {
     "title": "Máy chủ",

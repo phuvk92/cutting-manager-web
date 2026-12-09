@@ -5,6 +5,7 @@ import {
   DownloadOutlined,
   FileImageOutlined,
   HistoryOutlined,
+  PictureOutlined,
   ScissorOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
@@ -22,6 +23,7 @@ import { ActivityHistoryTable } from './ActivityHistoryTable'
 import { CreditTransactionTable } from './CreditTransactionTable'
 import { SvgAccessHistoryTable } from './SvgAccessHistoryTable'
 import { LoginDeviceActivityTable } from './LoginDeviceActivityTable'
+import { DealerLogoHistoryTable } from './DealerLogoHistoryTable'
 
 interface DealerActivityPanelProps {
   scope: ActivityScope
@@ -134,6 +136,22 @@ export const DealerActivityPanel: React.FC<DealerActivityPanelProps> = ({
       ),
       children: (
         <LoginDeviceActivityTable
+          scope={scope}
+          initialDealerId={dealer.id}
+          hideDealerFilter
+        />
+      ),
+    },
+    {
+      key: 'logo',
+      label: (
+        <Space size={6}>
+          <PictureOutlined />
+          <span>{t('tabs.logo')}</span>
+        </Space>
+      ),
+      children: (
+        <DealerLogoHistoryTable
           scope={scope}
           initialDealerId={dealer.id}
           hideDealerFilter

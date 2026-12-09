@@ -19,30 +19,35 @@ import {
   TeamOutlined,
   ShopOutlined,
   HistoryOutlined,
+  PictureOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import dayjs from 'dayjs'
-import { Dealer } from '@/types/dealer'
+import { Dealer, DealerLogoMetadata } from '@/types/dealer'
 import { User } from '@/types/user'
 import { dealerService } from '@/services/dealers/dealerService'
 import { extractErrorMessage } from '@/utils/error'
 import { useActivityScope } from '@/features/activityHistory/ActivityPermissionGuard'
 import { DealerActivityPanel } from '@/features/activityHistory/DealerActivityPanel'
+import { DealerLogoThumbnail } from '@/components/dealers/DealerLogoThumbnail'
+import { DealerLogoManager } from '@/features/dealers/DealerLogoManager'
 
 interface DealerDetailDrawerProps {
   open: boolean
   dealer: Dealer | null
   onClose: () => void
+  onLogoChanged?: (logo: DealerLogoMetadata) => void
 }
 
 export const DealerDetailDrawer: React.FC<DealerDetailDrawerProps> = ({
   open,
   dealer,
   onClose,
+  onLogoChanged,
 }) => {
   const { t } = useTranslation(['dealers', 'activityHistory'])
   const activityScope = useActivityScope()
-  const [activeTab, setActiveTab] = useState<'info' | 'activity'>('info')
+  const [activeTab, setActiveTab] = useState<'info' | 'logo' | 'activity'>('info')
   const [loadingUsers, setLoadingUsers] = useState(false)
   const [users, setUsers] = useState<User[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -177,13 +182,19 @@ export const DealerDetailDrawer: React.FC<DealerDetailDrawerProps> = ({
       open={open}
       onClose={onClose}
       title={
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <ShopOutlined style={{ color: '#6C3BD6', fontSize: 18 }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <DealerLogoThumbnail
+            dealerId={dealer.id}
+            dealerName={dealer.name}
+            hasLogo={dealer.hasLogo}
+            logoVersion={dealer.logoVersion}
+            size={32}
+          />
           <span>{t('detail.title', { name: dealer.name })}</span>
           <Tag color="purple" style={{ fontFamily: 'monospace' }}>{dealer.code}</Tag>
         </div>
       }
-      width={activeTab === 'activity' ? 980 : 760}
+      width={activeTab === 'activity' ? 980 : activeTab === 'logo' ? 860 : 760}
       styles={{ body: { padding: '16px 20px', background: '#FAF9F6' } }}
     >
       {(() => {
@@ -403,7 +414,7 @@ export const DealerDetailDrawer: React.FC<DealerDetailDrawerProps> = ({
         return (
           <Tabs
             activeKey={activeTab}
-            onChange={k => setActiveTab(k as 'info' | 'activity')}
+            onChange={k => setActiveTab(k as 'info' | 'logo' | 'activity')}
             items={[
               {
                 key: 'info',
@@ -414,6 +425,24 @@ export const DealerDetailDrawer: React.FC<DealerDetailDrawerProps> = ({
                   </span>
                 ),
                 children: basicContent,
+              },
+              {
+                key: 'logo',
+                label: (
+                  <span>
+                    <PictureOutlined style={{ marginRight: 6 }} />
+                    Logo & Thương hiệu
+                  </span>
+                ),
+                children: (
+                  <DealerLogoManager
+                    mode="admin"
+                    dealerId={dealer.id}
+                    dealerName={dealer.name}
+                    dealerCode={dealer.code}
+                    onLogoChanged={onLogoChanged}
+                  />
+                ),
               },
               {
                 key: 'activity',

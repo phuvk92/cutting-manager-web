@@ -122,4 +122,22 @@ describe('activityHistoryService & tenant isolation', () => {
     await activityHistoryService.getUserSessionDetail(agentScope, 20)
     expect(getSpy).toHaveBeenCalledWith('/v2/sessions/users/20', expect.any(Object))
   })
+
+  it('routes getDealerLogoHistory per role and strips cross-dealer dealerId for AGENT', async () => {
+    const getSpy = vi.spyOn(axiosClient, 'get').mockResolvedValue({
+      data: { content: [], totalElements: 0, totalPages: 0, page: 0, size: 20 },
+    } as never)
+
+    await activityHistoryService.getDealerLogoHistory(agentScope, { dealerId: 777, action: 'DEALER_LOGO_UPDATED', page: 0, size: 15 })
+    expect(getSpy).toHaveBeenCalledWith('/v2/dealers/me/logo/history', expect.objectContaining({
+      params: expect.not.objectContaining({ dealerId: 777 }),
+    }))
+
+    await activityHistoryService.getDealerLogoHistory(adminScope, { dealerId: 12, page: 0, size: 15 })
+    expect(getSpy).toHaveBeenCalledWith('/v2/dealers/logo-history', expect.objectContaining({
+      params: expect.objectContaining({ dealerId: 12 }),
+    }))
+
+    await expect(activityHistoryService.getDealerLogoHistory(userScope, {})).rejects.toThrow(/FORBIDDEN_ROLE/)
+  })
 })
