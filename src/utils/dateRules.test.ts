@@ -3,8 +3,13 @@ import dayjs from 'dayjs'
 import {
   disablePastDates,
   disableDatesBefore,
+  disableDatesOnOrBeforeToday,
   isNotPastDate,
   isDateRangeValid,
+  diffCalendarDays,
+  addCalendarDays,
+  parseIsoDateParts,
+  formatIsoDateVN,
 } from './dateRules'
 
 describe('dateRules utils', () => {
@@ -99,6 +104,33 @@ describe('dateRules utils', () => {
 
     it('returns false when endDate is before startDate', () => {
       expect(isDateRangeValid('2026-11-10', '2026-11-01')).toBe(false)
+    })
+  })
+
+  describe('calendar date helpers', () => {
+    it('computes exact calendar days across months, years, and leap years', () => {
+      expect(diffCalendarDays('2026-12-13', '2026-12-23')).toBe(10)
+      expect(diffCalendarDays('2026-12-13', '2027-01-13')).toBe(31)
+      expect(diffCalendarDays('2026-12-13', '2027-12-13')).toBe(365)
+      expect(diffCalendarDays('2028-02-01', '2028-03-01')).toBe(29)
+      expect(diffCalendarDays('2027-02-01', '2027-03-01')).toBe(28)
+      expect(diffCalendarDays('2026-12-13', '2026-12-13')).toBe(0)
+      expect(diffCalendarDays('2026-12-13', '2026-12-12')).toBe(-1)
+    })
+
+    it('adds calendar days and formats VN dates without timezone drift', () => {
+      expect(addCalendarDays('2026-12-13', 10)).toBe('2026-12-23')
+      expect(addCalendarDays('2026-12-13', 31)).toBe('2027-01-13')
+      expect(addCalendarDays('2026-12-13', 365)).toBe('2027-12-13')
+      expect(formatIsoDateVN('2026-12-23')).toBe('23/12/2026')
+      expect(parseIsoDateParts('2026-02-29')).toBeNull()
+      expect(parseIsoDateParts('2028-02-29')).toEqual({ year: 2028, month: 2, day: 29 })
+    })
+
+    it('disables today and past dates in disableDatesOnOrBeforeToday', () => {
+      expect(disableDatesOnOrBeforeToday(dayjs('2026-12-12'), '2026-12-13')).toBe(true)
+      expect(disableDatesOnOrBeforeToday(dayjs('2026-12-13'), '2026-12-13')).toBe(true)
+      expect(disableDatesOnOrBeforeToday(dayjs('2026-12-14'), '2026-12-13')).toBe(false)
     })
   })
 })

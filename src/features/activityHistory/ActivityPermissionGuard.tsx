@@ -24,8 +24,8 @@ export function isTabAllowedForRole(tab: ActivityTabKey, role?: string): boolean
     return ['overview', 'all', 'svg', 'transactions', 'logins', 'logo'].includes(tab)
   }
   if (role === 'AGENT') {
-    // Only tabs backed by tenant-isolated Backend APIs (V2 saved files, users/devices, dealer logo history, overview)
-    return ['overview', 'svg', 'logins', 'logo'].includes(tab)
+    // Tabs backed by tenant-isolated Backend APIs (V2 cut history, V2 saved files, users/devices, dealer logo history, overview)
+    return ['overview', 'svg', 'transactions', 'logins', 'logo'].includes(tab)
   }
   return false
 }

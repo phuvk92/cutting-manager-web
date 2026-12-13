@@ -1,7 +1,7 @@
 {
   "title": "Activity History",
-  "subtitleAdmin": "Monitor all API V2 activity, cut quota transactions, SVG activity, and user login sessions across the system (UTC+7)",
-  "subtitleDealer": "Monitor user activity within your authorized dealer scope (UTC+7)",
+  "subtitleAdmin": "Monitor all API V2 activity, cut history, SVG activity, and user login sessions across the system (UTC+7)",
+  "subtitleDealer": "Monitor cut history and user activity within your authorized dealer scope (UTC+7)",
   "dealerScopeBadge": "Dealer Scope: {{name}}",
   "globalScopeBadge": "Scope: Global System",
   "noData": "No data yet",
@@ -10,14 +10,14 @@
     "overview": "Overview",
     "all": "All Activities",
     "svg": "SVG Activity",
-    "transactions": "Credit Transactions",
+    "transactions": "Cut History",
     "logins": "Logins & Devices",
     "logo": "Dealer Logos"
   },
   "blockers": {
     "title": "Available Backend API V2 Coverage",
-    "adminNote": "Backed by live Audit Log V2 (/api/admin/audit/v2), Cut Quota Ledger (/api/admin/cut-quota/ledger), Share Activity (/api/admin/shares/activity-history), User Saved Files V2 (/api/admin/v2/user-files), Users & Devices. Detailed Cutting Jobs (/api/v1/cuts is V1 & device-scoped only), Catalog SVG Open Events (V1 /api/audit-logs only), and time-series chart endpoints do not yet exist in API V2 and show 'No data'.",
-    "dealerNote": "Enforcing Multi-Tenant Security & V2-only policy: Dealers can view Dealer Overview, V2 Saved SVG Files (/api/agent/v2/user-files), and User Logins & Devices (/api/users, /api/devices). Backend has not yet exposed Dealer-scoped API V2 endpoints for Audit Log V2, Credit Ledger, Cutting Jobs, or SVG Open Logs."
+    "adminNote": "Backed by live Audit Log V2 (/api/admin/audit/v2), Cut History V2 (/api/v2/cut-history), Cut Quota Ledger (/api/admin/cut-quota/ledger), Share Activity (/api/admin/shares/activity-history), User Saved Files V2 (/api/admin/v2/user-files), Users & Devices. Catalog SVG Open Events (V1 /api/audit-logs only) and time-series chart endpoints do not yet exist in API V2 and show 'No data'.",
+    "dealerNote": "Enforcing Multi-Tenant Security & V2-only policy: Dealers can view Dealer Overview, Cut History V2 (/api/v2/cut-history), V2 Saved SVG Files (/api/agent/v2/user-files), Logins & Devices (/api/v2/sessions, /api/users, /api/devices), and Dealer Logo History. Catalog SVG Open Logs do not yet exist in API V2 and show 'No data'."
   },
   "cards": {
     "totalUsers": "Total Users",
@@ -26,6 +26,7 @@
     "activeDealers": "Active Dealers",
     "v2SavedFiles": "V2 Saved SVG Files",
     "apiV2Requests": "API V2 Requests",
+    "totalCutJobs": "Total Cut Jobs",
     "cutQuotaConsumed": "Cuts Consumed",
     "cutQuotaAllocated": "Total Cuts Allocated",
     "cutQuotaRefunded": "Total Cuts Refunded",

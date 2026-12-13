@@ -122,6 +122,50 @@ export const ActivityDetailDrawer: React.FC<ActivityDetailDrawerProps> = ({
       )
     }
 
+    if (item.kind === 'CUT_JOB_V2') {
+      const r = item.data
+      const outcomeUpper = (r.outcome || '').toUpperCase()
+      const outcomeColor = outcomeUpper === 'MISALIGNED' ? 'red' : outcomeUpper === 'RECUT' ? 'orange' : 'green'
+      const outcomeLabel = outcomeUpper === 'MISALIGNED' ? 'Lệch dao' : outcomeUpper === 'RECUT' ? 'Cắt lại' : 'Hoàn tất'
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <Descriptions title={t('drawer.secActivity')} bordered size="small" column={1}>
+            <Descriptions.Item label="Job ID">#{r.id}</Descriptions.Item>
+            <Descriptions.Item label="Thời gian cắt (UTC+7)">{formatVietnamDateTime(r.cutAt)}</Descriptions.Item>
+            <Descriptions.Item label="Mẫu xe">{r.vehicleLabel || 'Chưa có dữ liệu'}</Descriptions.Item>
+            <Descriptions.Item label="Chi tiết">{r.partLabel || 'Chưa có dữ liệu'}</Descriptions.Item>
+            <Descriptions.Item label="Tiêu hao phim">
+              {r.filmUsage || (r.filmUsageMeters != null ? `${r.filmUsageMeters} m` : 'Chưa có dữ liệu')}
+            </Descriptions.Item>
+            <Descriptions.Item label="Thời lượng">{r.duration || 'Chưa có dữ liệu'}</Descriptions.Item>
+            <Descriptions.Item label="Kết quả">
+              <Tag color={outcomeColor}>{outcomeLabel}</Tag>
+            </Descriptions.Item>
+            <Descriptions.Item label="Trạng thái lượt cắt">
+              <Tag color={r.status === 'REFUNDED' ? 'orange' : 'green'}>{r.status || 'SUCCESS'}</Tag>
+            </Descriptions.Item>
+          </Descriptions>
+
+          <Descriptions title={t('drawer.secUser')} bordered size="small" column={1}>
+            <Descriptions.Item label="Thợ thực hiện">{r.username || 'Chưa có dữ liệu'}</Descriptions.Item>
+            <Descriptions.Item label="User ID">{r.userId ?? 'Chưa có dữ liệu'}</Descriptions.Item>
+            <Descriptions.Item label="Đại lý">{r.dealerName || 'Chưa có dữ liệu'}</Descriptions.Item>
+            <Descriptions.Item label="Thiết bị cắt">{r.deviceName || 'Chưa có dữ liệu'}</Descriptions.Item>
+          </Descriptions>
+
+          <Descriptions title={t('drawer.secCredit')} bordered size="small" column={1}>
+            <Descriptions.Item label="Số lượt đã trừ">{r.cutsConsumed ?? 1}</Descriptions.Item>
+            <Descriptions.Item label="Số dư trước">{r.balanceBefore ?? '—'}</Descriptions.Item>
+            <Descriptions.Item label="Số dư sau">{r.balanceAfter ?? '—'}</Descriptions.Item>
+            <Descriptions.Item label="Mã thiết kế">
+              {r.designId ? `${r.designId}${r.designVersion ? ` (v${r.designVersion})` : ''}` : 'Không có'}
+            </Descriptions.Item>
+            <Descriptions.Item label="Request ID">{r.requestId || '—'}</Descriptions.Item>
+          </Descriptions>
+        </div>
+      )
+    }
+
     if (item.kind === 'CREDIT_LEDGER') {
       const r = item.data
       return (

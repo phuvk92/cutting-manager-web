@@ -117,6 +117,14 @@ export const ActivitySummaryCards: React.FC<ActivitySummaryCardsProps> = ({
         tooltip: 'Tổng số request gọi Internal API V2 được AuditLogV2 ghi nhận',
       },
       {
+        key: 'totalCutJobs',
+        label: t('cards.totalCutJobs'),
+        value: data?.totalCutJobs,
+        accentColor: '#7C3AED',
+        icon: <ScissorOutlined />,
+        tooltip: 'Tổng số lệnh cắt thực tế được app cắt đẩy về qua API V2',
+      },
+      {
         key: 'cutQuotaConsumed',
         label: t('cards.cutQuotaConsumed'),
         value: data?.cutQuotaStats?.totalConsumedCuts,
@@ -178,12 +186,12 @@ export const ActivitySummaryCards: React.FC<ActivitySummaryCardsProps> = ({
   } else {
     cards.push(
       {
-        key: 'cutQuotaConsumed',
-        label: t('cards.cutQuotaConsumed'),
-        value: null,
-        accentColor: '#475569',
+        key: 'totalCutJobs',
+        label: t('cards.totalCutJobs'),
+        value: data?.totalCutJobs,
+        accentColor: '#7C3AED',
         icon: <ScissorOutlined />,
-        tooltip: t('missingApiTooltip'),
+        tooltip: 'Tổng số lệnh cắt thuộc phạm vi đại lý qua API V2',
       },
       {
         key: 'svgOpenEvents',

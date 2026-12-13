@@ -230,7 +230,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               <line x1="20" y1="4" x2="8.12" y2="15.88" />
               <line x1="14.47" y1="14.48" x2="20" y2="20" />
             </svg>,
-            isAdmin
+            isAgentOrAdmin
           )}
           {renderNavBtn(
             '/activity-history/logins',

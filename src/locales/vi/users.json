@@ -67,6 +67,8 @@
     "durationTitle": "Thời hạn tài khoản (Phân bổ từ quỹ đại lý)",
     "durationHint": "Chọn gói thời hạn (quy ước chuẩn: 1 tháng = 30 ngày, 1 năm = 360 ngày):",
     "customDaysLabel": "Nhập số ngày cụ thể:",
+    "customDirectDateHint": "Đang dùng chế độ Tùy chỉnh theo trường \"Ngày hết hạn tài khoản trực tiếp (Admin tùy chỉnh)\" bên dưới.",
+    "notSelectedYet": "Chưa chọn ngày hết hạn",
     "customMonthsApprox": "(~{{months}} tháng)",
     "allocatedDaysStandard": "Số ngày phân bổ chuẩn:",
     "daysUnit": "{{days}} ngày ({{months}} tháng)",
@@ -122,6 +124,9 @@
       "passwordMin": "Mật khẩu phải có ít nhất 8 ký tự",
       "passwordComplexity": "Mật khẩu phải chứa chữ hoa, chữ thường, số và ký tự đặc biệt",
       "allocatedDaysMin": "Số ngày phân bổ phải lớn hơn 0",
+      "customExpirationRequired": "Vui lòng chọn ngày hết hạn trực tiếp khi chọn chế độ Tùy chỉnh.",
+      "customExpirationAfterToday": "Ngày hết hạn trực tiếp phải sau ngày bắt đầu hiệu lực ít nhất 1 ngày.",
+      "invalidDate": "Ngày hết hạn không hợp lệ.",
       "maxDevicesMin": "Tối thiểu 1 máy",
       "maxDevicesMax": "Tối đa 50 máy",
       "pastDateNotAllowed": "Không được chọn ngày trong quá khứ."

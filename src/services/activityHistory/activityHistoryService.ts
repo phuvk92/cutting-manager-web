@@ -8,6 +8,8 @@ import {
   AdminShareStats,
   AuditLogV2Record,
   AuditLogV2Stats,
+  CutHistoryStatsV2,
+  CutJobV2Record,
   CutQuotaLedgerRecord,
   CutQuotaStatsRecord,
   DealerCutQuotaRecord,
@@ -150,6 +152,82 @@ export const activityHistoryService = {
     assertAdmin(scope, 'getDealerCutQuota')
     const res = await axiosClient.get<DealerCutQuotaRecord>(
       API_ENDPOINTS.ADMIN_CUT_QUOTA_DEALER(dealerId),
+      { signal }
+    )
+    return res.data
+  },
+
+  /**
+   * V2 Cut History (Lịch sử cắt thực tế từ app cắt):
+   * - ADMIN: toàn hệ thống (hỗ trợ lọc dealerId, userId, username, outcome, status, q, from, to)
+   * - AGENT: cách ly tuyệt đối theo đại lý của mình trên Backend (strip dealerId khi gọi từ client)
+   */
+  async getCutHistoryV2(
+    scope: ActivityScope,
+    params: {
+      dealerId?: number
+      userId?: number
+      username?: string
+      outcome?: string
+      status?: string
+      q?: string
+      from?: string
+      to?: string
+      page?: number
+      size?: number
+      sortBy?: string
+      sortDirection?: 'ASC' | 'DESC'
+    },
+    signal?: AbortSignal
+  ): Promise<PageResponse<CutJobV2Record>> {
+    assertAdminOrAgent(scope, 'getCutHistoryV2')
+    const isAdmin = scope.role === 'ADMIN'
+    const safeParams = {
+      ...params,
+      dealerId: isAdmin ? params.dealerId : undefined,
+    }
+    const res = await axiosClient.get<PageResponse<CutJobV2Record>>(
+      API_ENDPOINTS.V2_CUT_HISTORY,
+      { params: cleanParams(safeParams), signal }
+    )
+    return res.data
+  },
+
+  async getCutHistoryStatsV2(
+    scope: ActivityScope,
+    params: {
+      dealerId?: number
+      userId?: number
+      username?: string
+      outcome?: string
+      status?: string
+      q?: string
+      from?: string
+      to?: string
+    },
+    signal?: AbortSignal
+  ): Promise<CutHistoryStatsV2> {
+    assertAdminOrAgent(scope, 'getCutHistoryStatsV2')
+    const isAdmin = scope.role === 'ADMIN'
+    const safeParams = {
+      ...params,
+      dealerId: isAdmin ? params.dealerId : undefined,
+    }
+    const res = await axiosClient.get<CutHistoryStatsV2>(
+      API_ENDPOINTS.V2_CUT_HISTORY_STATS,
+      { params: cleanParams(safeParams), signal }
+    )
+    return res.data
+  },
+
+  async getCutJobDetailV2(
+    scope: ActivityScope,
+    id: number,
+    signal?: AbortSignal
+  ): Promise<CutJobV2Record> {
+    assertAdminOrAgent(scope, 'getCutJobDetailV2')
+    const res = await axiosClient.get<CutJobV2Record>(
+      API_ENDPOINTS.V2_CUT_HISTORY_DETAIL(id),
       { signal }
     )
     return res.data
@@ -462,6 +540,7 @@ export const activityHistoryService = {
         shareStats,
         v2FilesPage,
         sessionSummary,
+        cutHistoryStats,
       ] = await Promise.all([
         axiosClient
           .get<UserStats>(API_ENDPOINTS.USER_STATS, {
@@ -566,6 +645,13 @@ export const activityHistoryService = {
           })
           .then(r => r.data)
           .catch(() => null),
+        axiosClient
+          .get<CutHistoryStatsV2>(API_ENDPOINTS.V2_CUT_HISTORY_STATS, {
+            params: cleanParams({ from: filter.from, to: filter.to, dealerId: effectiveDealerId }),
+            signal,
+          })
+          .then(r => r.data)
+          .catch(() => null),
       ])
 
       const result: ActivityOverviewData = {
@@ -580,7 +666,7 @@ export const activityHistoryService = {
         cutQuotaStats,
         shareStats,
         v2SavedFilesCount: v2FilesPage ? v2FilesPage.totalElements : null,
-        totalCutJobs: null, // Backend CutJob V2 endpoint does not exist (do not conflate with dealer_cut_quotas)
+        totalCutJobs: cutHistoryStats ? cutHistoryStats.totalJobs : null,
         totalSvgOpens: null, // Missing Backend V2 endpoint for catalog SVG open events
         partialErrors,
       }
@@ -592,7 +678,7 @@ export const activityHistoryService = {
     }
 
     // DEALER (AGENT) — Strictly own-dealer isolated endpoints only, ZERO admin endpoints, ZERO V1 endpoints
-    const [userStats, deviceStats, myPackage, v2FilesPage, sessionSummary] = await Promise.all([
+    const [userStats, deviceStats, myPackage, v2FilesPage, sessionSummary, cutHistoryStats] = await Promise.all([
       axiosClient
         .get<UserStats>(API_ENDPOINTS.USER_STATS, { signal })
         .then(r => r.data)
@@ -621,6 +707,13 @@ export const activityHistoryService = {
         .get<SessionSummaryV2>(API_ENDPOINTS.SESSIONS_SUMMARY, { signal })
         .then(r => r.data)
         .catch(() => null),
+      axiosClient
+        .get<CutHistoryStatsV2>(API_ENDPOINTS.V2_CUT_HISTORY_STATS, {
+          params: cleanParams({ from: filter.from, to: filter.to }),
+          signal,
+        })
+        .then(r => r.data)
+        .catch(() => null),
     ])
 
     const result: ActivityOverviewData = {
@@ -637,7 +730,7 @@ export const activityHistoryService = {
       cutQuotaStats: null, // BLOCKER: No Dealer Cut Quota Ledger V2 API on Backend
       shareStats: null, // BLOCKER: Admin-only
       v2SavedFilesCount: v2FilesPage ? v2FilesPage.totalElements : null,
-      totalCutJobs: null, // BLOCKER: No Dealer Cutting History V2 API on Backend
+      totalCutJobs: cutHistoryStats ? cutHistoryStats.totalJobs : null,
       totalSvgOpens: null, // BLOCKER: No Dealer SVG Access Log V2 API on Backend
       partialErrors,
     }

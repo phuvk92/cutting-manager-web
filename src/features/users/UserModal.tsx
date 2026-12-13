@@ -22,7 +22,7 @@ import {
   SearchOutlined,
   KeyOutlined,
 } from '@ant-design/icons'
-import dayjs, { Dayjs } from 'dayjs'
+import dayjs from 'dayjs'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -36,7 +36,15 @@ import { dealerService } from '@/services/dealers/dealerService'
 import { useAuthStore } from '@/stores/authStore'
 import { useTranslation } from 'react-i18next'
 import { extractApiError } from '@/utils/error'
-import { disablePastDates, isNotPastDate } from '@/utils/dateRules'
+import {
+  disablePastDates,
+  disableDatesOnOrBeforeToday,
+  isNotPastDate,
+  getBusinessTodayString,
+  diffCalendarDays,
+  formatIsoDateVN,
+} from '@/utils/dateRules'
+import { calculateUserDurationSummary } from '@/utils/userDuration'
 import { trimPassword, PASSWORD_REGEX } from '@/utils/passwordRules'
 import { createUsernameZodSchema } from '@/utils/usernameRules'
 import { UserDevicesPanel } from './UserDevicesPanel'
@@ -52,7 +60,10 @@ const DURATION_PRESET_CONFIG = [
   { key: 'preset_custom', days: -1 },
 ]
 
-const getCreateSchema = (t: (key: string, options?: any) => string) => z.object({
+const getCreateSchema = (
+  t: (key: string, options?: any) => string,
+  options?: { isAdmin?: boolean; isCustomDuration?: boolean; businessTodayStr?: string }
+) => z.object({
   username: createUsernameZodSchema(t, false),
   email: z
     .string()
@@ -86,9 +97,49 @@ const getCreateSchema = (t: (key: string, options?: any) => string) => z.object(
       }
     ),
   partCategoryIds: z.array(z.number()),
+}).superRefine((data, ctx) => {
+  if (options?.isAdmin && data.role === 'USER' && options?.isCustomDuration) {
+    if (!data.expirationDate) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['expirationDate'],
+        message: t('modal.validation.customExpirationRequired', {
+          defaultValue: 'Vui lòng chọn ngày hết hạn trực tiếp khi chọn chế độ Tùy chỉnh.',
+        }),
+      })
+      return
+    }
+    const todayStr = options.businessTodayStr || getBusinessTodayString()
+    const diff = diffCalendarDays(todayStr, data.expirationDate)
+    if (diff === null) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['expirationDate'],
+        message: t('modal.validation.invalidDate', { defaultValue: 'Ngày hết hạn không hợp lệ.' }),
+      })
+    } else if (diff < 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['expirationDate'],
+        message: t('modal.validation.pastDateNotAllowed', { defaultValue: 'Không được chọn ngày trong quá khứ.' }),
+      })
+    } else if (diff === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['expirationDate'],
+        message: t('modal.validation.customExpirationAfterToday', {
+          defaultValue: 'Ngày hết hạn trực tiếp phải sau ngày bắt đầu hiệu lực ít nhất 1 ngày.',
+        }),
+      })
+    }
+  }
 })
 
-const getEditSchema = (t: (key: string, options?: any) => string, initialExpirationDate?: string | null) => z.object({
+const getEditSchema = (
+  t: (key: string, options?: any) => string,
+  initialExpirationDate?: string | null,
+  options?: { isAdmin?: boolean; isCustomDuration?: boolean; businessTodayStr?: string }
+) => z.object({
   username: createUsernameZodSchema(t, true),
   email: z
     .string()
@@ -112,6 +163,45 @@ const getEditSchema = (t: (key: string, options?: any) => string, initialExpirat
     ),
   maxDevices: z.number().int().min(1, t('modal.validation.maxDevicesMin', { defaultValue: 'Tối thiểu 1 máy' })).max(50, t('modal.validation.maxDevicesMax', { defaultValue: 'Tối đa 50 máy' })).nullable().optional(),
   partCategoryIds: z.array(z.number()),
+}).superRefine((data, ctx) => {
+  if (options?.isAdmin && data.role === 'USER' && options?.isCustomDuration) {
+    if (!data.expirationDate) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['expirationDate'],
+        message: t('modal.validation.customExpirationRequired', {
+          defaultValue: 'Vui lòng chọn ngày hết hạn trực tiếp khi chọn chế độ Tùy chỉnh.',
+        }),
+      })
+      return
+    }
+    if (initialExpirationDate && data.expirationDate === initialExpirationDate) {
+      return
+    }
+    const todayStr = options.businessTodayStr || getBusinessTodayString()
+    const diff = diffCalendarDays(todayStr, data.expirationDate)
+    if (diff === null) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['expirationDate'],
+        message: t('modal.validation.invalidDate', { defaultValue: 'Ngày hết hạn không hợp lệ.' }),
+      })
+    } else if (diff < 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['expirationDate'],
+        message: t('modal.validation.pastDateNotAllowed', { defaultValue: 'Không được chọn ngày trong quá khứ.' }),
+      })
+    } else if (diff === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['expirationDate'],
+        message: t('modal.validation.customExpirationAfterToday', {
+          defaultValue: 'Ngày hết hạn trực tiếp phải sau ngày bắt đầu hiệu lực ít nhất 1 ngày.',
+        }),
+      })
+    }
+  }
 })
 
 const defaultCreateSchema = getCreateSchema((_k, opts) => opts?.defaultValue || '')
@@ -164,7 +254,23 @@ export const UserModal: React.FC<UserModalProps> = ({
   const [selectedPreset, setSelectedPreset] = useState<number>(360) // default 12 months (360 days)
   const [customDays, setCustomDays] = useState<number>(360)
 
-  const schema = useMemo(() => isEdit ? getEditSchema(t, user?.expirationDate) : getCreateSchema(t), [isEdit, t, user?.expirationDate])
+  const businessTodayStr = useMemo(() => getBusinessTodayString(), [open])
+
+  const schema = useMemo(
+    () =>
+      isEdit
+        ? getEditSchema(t, user?.expirationDate, {
+            isAdmin,
+            isCustomDuration: selectedPreset === -1,
+            businessTodayStr,
+          })
+        : getCreateSchema(t, {
+            isAdmin,
+            isCustomDuration: selectedPreset === -1,
+            businessTodayStr,
+          }),
+    [isEdit, t, user?.expirationDate, isAdmin, selectedPreset, businessTodayStr]
+  )
   const {
     control,
     handleSubmit,
@@ -191,6 +297,8 @@ export const UserModal: React.FC<UserModalProps> = ({
   })
 
   const watchedRole = watch('role')
+  const watchedDealerId = watch('dealerId')
+  const watchedExpirationDate = watch('expirationDate')
 
   // Load active part library categories
   useEffect(() => {
@@ -288,50 +396,92 @@ export const UserModal: React.FC<UserModalProps> = ({
     }
   }, [open, user, reset, isAdmin, currentUser?.dealerId])
 
-  // Calculate effective allocated days
-  const effectiveAllocatedDays = useMemo(() => {
-    return selectedPreset === -1 ? (customDays || 0) : selectedPreset
-  }, [selectedPreset, customDays])
+  // Synchronized duration & projected expiration calculation (Single Source of Truth in Admin Custom mode)
+  const durationSummary = useMemo(
+    () =>
+      calculateUserDurationSummary({
+        isAdmin,
+        isEdit,
+        role: (watchedRole || 'USER') as 'ADMIN' | 'AGENT' | 'USER',
+        selectedPreset,
+        customDays,
+        directExpirationDate: watchedExpirationDate,
+        existingUserAllocatedDays: user?.allocatedDays,
+        existingUserExpirationDate: user?.expirationDate,
+        businessTodayStr,
+      }),
+    [
+      isAdmin,
+      isEdit,
+      watchedRole,
+      selectedPreset,
+      customDays,
+      watchedExpirationDate,
+      user?.allocatedDays,
+      user?.expirationDate,
+      businessTodayStr,
+    ]
+  )
 
-  // Keep form value in sync with selected duration
+  const effectiveAllocatedDays = durationSummary.allocatedDays
+
+  // Keep form allocatedDays value in sync with selected duration mode
   useEffect(() => {
-    if (effectiveAllocatedDays > 0) {
-      setValue('allocatedDays', effectiveAllocatedDays, { shouldValidate: true })
+    if (!open) return
+    if (isAgent || (isAdmin && watchedRole === 'USER')) {
+      setValue('allocatedDays', effectiveAllocatedDays ?? null, {
+        shouldValidate: effectiveAllocatedDays !== null && effectiveAllocatedDays > 0,
+      })
     }
-  }, [effectiveAllocatedDays, setValue])
+  }, [open, isAgent, isAdmin, watchedRole, effectiveAllocatedDays, setValue])
+
+  const selectedDealer = useMemo(() => {
+    if (!isAdmin || !watchedDealerId) return null
+    return activeDealers.find(d => d.id === watchedDealerId) || null
+  }, [isAdmin, watchedDealerId, activeDealers])
 
   // Quota and projected expiration calculations
   const quotaCalculations = useMemo(() => {
-    const oldDays = isEdit && user?.allocatedDays ? user.allocatedDays : 0
-    const deltaDays = isEdit ? effectiveAllocatedDays - oldDays : effectiveAllocatedDays
+    const oldDays = durationSummary.oldDays
+    const deltaDays = durationSummary.deltaDays
+    const projectedExpStr = durationSummary.projectedExpirationDate
+    const projectedExp = projectedExpStr ? dayjs(projectedExpStr, 'YYYY-MM-DD', true) : null
 
-    // Projected expiration date
-    let projectedExp: Dayjs
-    if (isEdit && user?.expirationDate && dayjs(user.expirationDate).isAfter(dayjs(), 'day')) {
-      projectedExp = dayjs(user.expirationDate).add(deltaDays, 'day')
-    } else {
-      projectedExp = dayjs().add(effectiveAllocatedDays, 'day')
-    }
+    const activePool = isAgent
+      ? agentPackage
+      : (isAdmin && watchedRole === 'USER' && selectedDealer
+          ? {
+              remainingAllocatedDays: selectedDealer.remainingAllocatedDays ?? 0,
+              packageExpiryDate: selectedDealer.packageExpiryDate ?? null,
+              packageStatus: selectedDealer.packageStatus ?? 'ACTIVE',
+              expired: Boolean(selectedDealer.packageExpired),
+              remainingAccounts: selectedDealer.remainingAccounts ?? 0,
+              maxAccounts: selectedDealer.maxAccounts ?? 0,
+            }
+          : null)
 
-    const remainingDays = agentPackage ? agentPackage.remainingAllocatedDays : 0
-    const projectedRemaining = remainingDays - deltaDays
+    const remainingDays = activePool ? activePool.remainingAllocatedDays : 0
+    const projectedRemaining =
+      effectiveAllocatedDays !== null ? remainingDays - deltaDays : null
 
-    // Quota validation errors
-    let quotaError: string | null = null
-    if (isAgent && agentPackage) {
-      if (agentPackage.expired) {
-        quotaError = `Gói đại lý đã hết hạn hiệu lực (${dayjs(agentPackage.packageExpiryDate).format('DD/MM/YYYY')}), không thể thao tác!`
-      } else if (agentPackage.packageStatus !== 'ACTIVE') {
-        quotaError = `Gói đại lý đang ở trạng thái không hoạt động (${agentPackage.packageStatus})!`
-      } else if (!isEdit && agentPackage.remainingAccounts <= 0) {
-        quotaError = `Đại lý đã đạt giới hạn tối đa ${agentPackage.maxAccounts} tài khoản!`
-      } else if (deltaDays > remainingDays) {
-        quotaError = `Quỹ ngày còn lại của đại lý không đủ! Còn lại ${remainingDays.toLocaleString()} ngày, cần thêm ${deltaDays.toLocaleString()} ngày.`
+    // Quota validation errors (blocking for Agent; live warning for Admin with dealer)
+    let poolWarning: string | null = null
+    if (activePool) {
+      if (activePool.expired) {
+        poolWarning = `Gói đại lý đã hết hạn hiệu lực (${dayjs(activePool.packageExpiryDate).format('DD/MM/YYYY')}), không thể thao tác!`
+      } else if (activePool.packageStatus !== 'ACTIVE') {
+        poolWarning = `Gói đại lý đang ở trạng thái không hoạt động (${activePool.packageStatus})!`
+      } else if (!isEdit && activePool.remainingAccounts <= 0) {
+        poolWarning = `Đại lý đã đạt giới hạn tối đa ${activePool.maxAccounts} tài khoản!`
+      } else if (effectiveAllocatedDays !== null && deltaDays > remainingDays) {
+        poolWarning = `Quỹ ngày còn lại của đại lý không đủ! Còn lại ${remainingDays.toLocaleString()} ngày, cần thêm ${deltaDays.toLocaleString()} ngày.`
       } else if (
-        agentPackage.packageExpiryDate &&
-        projectedExp.isAfter(dayjs(agentPackage.packageExpiryDate), 'day')
+        activePool.packageExpiryDate &&
+        projectedExp &&
+        projectedExpStr &&
+        projectedExpStr > activePool.packageExpiryDate
       ) {
-        quotaError = `Thời hạn tài khoản (${projectedExp.format('DD/MM/YYYY')}) vượt quá ngày hết hạn của gói đại lý (${dayjs(agentPackage.packageExpiryDate).format('DD/MM/YYYY')})!`
+        poolWarning = `Thời hạn tài khoản (${formatIsoDateVN(projectedExpStr)}) vượt quá ngày hết hạn của gói đại lý (${formatIsoDateVN(activePool.packageExpiryDate)})!`
       }
     }
 
@@ -339,11 +489,31 @@ export const UserModal: React.FC<UserModalProps> = ({
       oldDays,
       deltaDays,
       projectedExp,
+      projectedExpStr,
       remainingDays,
       projectedRemaining,
-      quotaError,
+      quotaError: isAgent ? poolWarning : null,
+      dealerPoolWarning: isAdmin ? poolWarning : null,
+      hasActivePool: Boolean(activePool),
     }
-  }, [isEdit, user, effectiveAllocatedDays, isAgent, agentPackage])
+  }, [durationSummary, effectiveAllocatedDays, isAgent, isAdmin, watchedRole, agentPackage, selectedDealer, isEdit])
+
+  const handlePresetChange = (nextPreset: number) => {
+    setSelectedPreset(nextPreset)
+    if (isAdmin && watchedRole === 'USER') {
+      if (nextPreset !== -1) {
+        // Switching back to a fixed preset: clear stale custom direct expiration date
+        setValue('expirationDate', isEdit ? (user?.expirationDate || null) : null, {
+          shouldValidate: true,
+        })
+      } else if (!isEdit) {
+        // Entering Custom mode: clear preset allocatedDays until direct expiration date is chosen
+        setValue('allocatedDays', null, { shouldValidate: false })
+      }
+    } else if (nextPreset === -1 && (!customDays || customDays <= 0)) {
+      setCustomDays(360)
+    }
+  }
 
   const onSubmit = async (data: CreateFormData | EditFormData) => {
     if (quotaCalculations.quotaError) {
@@ -365,9 +535,11 @@ export const UserModal: React.FC<UserModalProps> = ({
           role: editData.role as Role,
           dealerId: editData.dealerId ? editData.dealerId : 0,
           enabled: editData.enabled ?? true,
-          allocatedDays: isAgent ? effectiveAllocatedDays : (editData.allocatedDays ?? undefined),
+          allocatedDays: isAgent
+            ? (effectiveAllocatedDays ?? undefined)
+            : (watchedRole === 'USER' ? (effectiveAllocatedDays ?? undefined) : undefined),
           expirationDate: isAgent
-            ? quotaCalculations.projectedExp.format('YYYY-MM-DD')
+            ? (quotaCalculations.projectedExpStr ?? null)
             : (editData.expirationDate ? editData.expirationDate : null),
           ...(isAdmin ? { maxDevices: editData.maxDevices ?? 0 } : {}),
           partCategoryIds: editData.partCategoryIds || [],
@@ -385,10 +557,14 @@ export const UserModal: React.FC<UserModalProps> = ({
           role: !isAdmin ? 'USER' : (createData.role as Role),
           dealerId: !isAdmin ? currentUser?.dealerId : (createData.dealerId ?? undefined),
           enabled: createData.enabled ?? true,
-          allocatedDays: isAgent ? effectiveAllocatedDays : (createData.allocatedDays ?? undefined),
+          allocatedDays: isAgent
+            ? (effectiveAllocatedDays ?? undefined)
+            : (watchedRole === 'USER' ? (effectiveAllocatedDays ?? undefined) : undefined),
           expirationDate: isAgent
-            ? quotaCalculations.projectedExp.format('YYYY-MM-DD')
-            : (createData.expirationDate ? createData.expirationDate : null),
+            ? (quotaCalculations.projectedExpStr ?? null)
+            : (watchedRole === 'USER' && selectedPreset !== -1
+                ? null
+                : (createData.expirationDate ? createData.expirationDate : null)),
           partCategoryIds: createData.partCategoryIds || [],
         }
         await userService.createUser(createPayload)
@@ -565,10 +741,20 @@ export const UserModal: React.FC<UserModalProps> = ({
                     filterOption={(input, option) =>
                       String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
                     }
-                    options={activeDealers.map(d => ({
-                      value: d.id,
-                      label: `${d.code} — ${d.name} (${d.region || 'Toàn quốc'})`,
-                    }))}
+                    options={activeDealers.map(d => {
+                      const occupiedByOtherAgent =
+                        watchedRole === 'AGENT' &&
+                        Boolean(d.agentUserId) &&
+                        d.agentUserId !== user?.id
+                      const agentTag = d.agentUsername
+                        ? ` · Đã có AGENT: @${d.agentUsername}`
+                        : ' · Chưa có AGENT'
+                      return {
+                        value: d.id,
+                        label: `${d.code} — ${d.name} (${d.region || 'Toàn quốc'})${watchedRole === 'AGENT' ? agentTag : ''}`,
+                        disabled: occupiedByOtherAgent,
+                      }
+                    })}
                   />
                 )}
               />
@@ -673,7 +859,7 @@ export const UserModal: React.FC<UserModalProps> = ({
                 </div>
                 <Radio.Group
                   value={selectedPreset}
-                  onChange={e => setSelectedPreset(e.target.value)}
+                  onChange={e => handlePresetChange(e.target.value)}
                   style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}
                 >
                   {DURATION_PRESET_CONFIG.map(preset => (
@@ -688,7 +874,7 @@ export const UserModal: React.FC<UserModalProps> = ({
                 </Radio.Group>
               </div>
 
-              {selectedPreset === -1 && (
+              {selectedPreset === -1 && !isAdmin && (
                 <div style={{ marginBottom: 12, display: 'flex', alignItems: 'center', gap: 10 }}>
                   <span style={{ fontSize: 12, color: '#35342F' }}>{t("modal.customDaysLabel")}</span>
                   <InputNumber
@@ -703,6 +889,27 @@ export const UserModal: React.FC<UserModalProps> = ({
                     {t("modal.customMonthsApprox", { months: (customDays / 30).toFixed(1) })}
                   </span>
                 </div>
+              )}
+
+              {selectedPreset === -1 && isAdmin && (
+                <Alert
+                  type="info"
+                  showIcon
+                  message={t('modal.customDirectDateHint', {
+                    defaultValue: 'Đang dùng chế độ Tùy chỉnh theo trường "Ngày hết hạn tài khoản trực tiếp (Admin tùy chỉnh)" bên dưới.',
+                  })}
+                  style={{ marginBottom: 12, fontSize: 12 }}
+                />
+              )}
+
+              {quotaCalculations.dealerPoolWarning && (
+                <Alert
+                  type="error"
+                  showIcon
+                  icon={<ExclamationCircleOutlined />}
+                  message={quotaCalculations.dealerPoolWarning}
+                  style={{ marginBottom: 12, fontSize: 12 }}
+                />
               )}
 
               {/* Dynamic Quota & Expiry Calculation Box */}
@@ -720,25 +927,46 @@ export const UserModal: React.FC<UserModalProps> = ({
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: '#6E6D68' }}>{t("modal.allocatedDaysStandard")}</span>
-                  <strong style={{ color: '#6C3BD6', fontFamily: "'IBM Plex Mono', monospace" }}>
-                    {t("modal.daysUnit", { days: effectiveAllocatedDays, months: Math.round(effectiveAllocatedDays / 30) })}
+                  <strong
+                    data-testid="allocated-days-standard"
+                    style={{
+                      color: effectiveAllocatedDays !== null ? '#6C3BD6' : '#8A8983',
+                      fontFamily: "'IBM Plex Mono', monospace",
+                    }}
+                  >
+                    {effectiveAllocatedDays !== null
+                      ? effectiveAllocatedDays < 30
+                        ? `${effectiveAllocatedDays} ${t("modal.daysSuffix")}`
+                        : t("modal.daysUnit", {
+                            days: effectiveAllocatedDays,
+                            months: Math.round(effectiveAllocatedDays / 30),
+                          })
+                      : t("modal.notSelectedYet", { defaultValue: "Chưa chọn ngày hết hạn" })}
                   </strong>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: '#6E6D68' }}>{t("modal.projectedExpiry")}</span>
-                  <strong style={{ color: '#1B1B19', fontFamily: "'IBM Plex Mono', monospace" }}>
-                    {quotaCalculations.projectedExp.format('DD/MM/YYYY')}
+                  <strong
+                    data-testid="projected-expiry"
+                    style={{
+                      color: quotaCalculations.projectedExpStr ? '#1B1B19' : '#8A8983',
+                      fontFamily: "'IBM Plex Mono', monospace",
+                    }}
+                  >
+                    {quotaCalculations.projectedExpStr
+                      ? formatIsoDateVN(quotaCalculations.projectedExpStr)
+                      : t("modal.notSelectedYet", { defaultValue: "Chưa chọn ngày hết hạn" })}
                   </strong>
                 </div>
 
-                {isAgent && agentPackage && (
+                {quotaCalculations.hasActivePool && (
                   <>
                     <div style={{ borderTop: '1px dashed #E4E3DE', marginTop: 4, paddingTop: 4 }} />
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span style={{ color: '#6E6D68' }}>{t("modal.dealerPoolAvailable")}</span>
                       <span style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
-                        {agentPackage.remainingAllocatedDays.toLocaleString()} ngày
+                        {quotaCalculations.remainingDays.toLocaleString()} {t("modal.daysSuffix")}
                       </span>
                     </div>
 
@@ -747,10 +975,17 @@ export const UserModal: React.FC<UserModalProps> = ({
                       <span
                         style={{
                           fontFamily: "'IBM Plex Mono', monospace",
-                          color: quotaCalculations.deltaDays > 0 ? '#C2452D' : '#16A34A',
+                          color:
+                            effectiveAllocatedDays === null
+                              ? '#8A8983'
+                              : quotaCalculations.deltaDays > 0
+                                ? '#C2452D'
+                                : '#16A34A',
                         }}
                       >
-                        {quotaCalculations.deltaDays > 0 ? `-${quotaCalculations.deltaDays}` : `+${Math.abs(quotaCalculations.deltaDays)}`} ngày
+                        {effectiveAllocatedDays === null
+                          ? '—'
+                          : `${quotaCalculations.deltaDays > 0 ? `-${quotaCalculations.deltaDays}` : `+${Math.abs(quotaCalculations.deltaDays)}`} ${t("modal.daysSuffix")}`}
                       </span>
                     </div>
 
@@ -759,17 +994,28 @@ export const UserModal: React.FC<UserModalProps> = ({
                       <strong
                         style={{
                           fontFamily: "'IBM Plex Mono', monospace",
-                          color: quotaCalculations.projectedRemaining >= 0 ? '#16A34A' : '#DC2626',
+                          color:
+                            quotaCalculations.projectedRemaining === null
+                              ? '#8A8983'
+                              : quotaCalculations.projectedRemaining >= 0
+                                ? '#16A34A'
+                                : '#DC2626',
                         }}
                       >
-                        {quotaCalculations.projectedRemaining.toLocaleString()} ngày
+                        {quotaCalculations.projectedRemaining === null
+                          ? '—'
+                          : `${quotaCalculations.projectedRemaining.toLocaleString()} ${t("modal.daysSuffix")}`}
                       </strong>
                     </div>
 
-                    {agentPackage.packageExpiryDate && (
+                    {(agentPackage?.packageExpiryDate || selectedDealer?.packageExpiryDate) && (
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#8A8983' }}>
                         <span>{t("modal.dealerPackageDeadline")}</span>
-                        <span>{dayjs(agentPackage.packageExpiryDate).format('DD/MM/YYYY')}</span>
+                        <span>
+                          {formatIsoDateVN(
+                            agentPackage?.packageExpiryDate || selectedDealer?.packageExpiryDate
+                          )}
+                        </span>
                       </div>
                     )}
                   </>
@@ -778,10 +1024,11 @@ export const UserModal: React.FC<UserModalProps> = ({
             </Card>
           )}
 
-          {/* ADMIN DIRECT DATE PICKER (ONLY FOR ADMIN IF NOT USING ALLOCATION) */}
+          {/* ADMIN DIRECT DATE PICKER (SINGLE SOURCE OF TRUTH WHEN CUSTOM DURATION SELECTED) */}
           {isAdmin && (
             <Form.Item
               label={t("modal.expirationDate")}
+              required={durationSummary.isAdminDirectCustomMode}
               validateStatus={errors.expirationDate ? "error" : ""}
               help={errors.expirationDate?.message}
               extra={
@@ -800,16 +1047,26 @@ export const UserModal: React.FC<UserModalProps> = ({
                 name="expirationDate"
                 control={control}
                 render={({ field }) => {
-                  const dateObj = field.value ? dayjs(field.value, "YYYY-MM-DD") : null
+                  const dateObj = field.value ? dayjs(field.value, "YYYY-MM-DD", true) : null
                   return (
                     <DatePicker
                       value={dateObj && dateObj.isValid() ? dateObj : null}
-                      onChange={d => field.onChange(d ? d.format("YYYY-MM-DD") : null)}
+                      onChange={d => {
+                        const formatted = d ? d.format("YYYY-MM-DD") : null
+                        field.onChange(formatted)
+                        if (isAdmin && watchedRole === 'USER' && formatted && selectedPreset !== -1) {
+                          setSelectedPreset(-1)
+                        }
+                      }}
                       format="DD/MM/YYYY"
                       placeholder={isEdit && !user?.expirationDate ? "Chưa thiết lập (Không hết hạn)" : "dd/MM/yyyy"}
                       style={{ width: "100%" }}
                       allowClear
-                      disabledDate={disablePastDates}
+                      disabledDate={
+                        durationSummary.isAdminDirectCustomMode && !isEdit
+                          ? current => disableDatesOnOrBeforeToday(current, businessTodayStr)
+                          : disablePastDates
+                      }
                     />
                   )
                 }}

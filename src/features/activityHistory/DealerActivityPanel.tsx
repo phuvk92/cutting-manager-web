@@ -20,7 +20,7 @@ import { activityHistoryService } from '@/services/activityHistory/activityHisto
 import { activityExportService } from '@/services/activityHistory/activityExportService'
 import { extractErrorMessage } from '@/utils/error'
 import { ActivityHistoryTable } from './ActivityHistoryTable'
-import { CreditTransactionTable } from './CreditTransactionTable'
+import { CutHistoryPanel } from './CutHistoryPanel'
 import { SvgAccessHistoryTable } from './SvgAccessHistoryTable'
 import { LoginDeviceActivityTable } from './LoginDeviceActivityTable'
 import { DealerLogoHistoryTable } from './DealerLogoHistoryTable'
@@ -103,7 +103,7 @@ export const DealerActivityPanel: React.FC<DealerActivityPanelProps> = ({
         </Space>
       ),
       children: (
-        <CreditTransactionTable
+        <CutHistoryPanel
           scope={scope}
           initialDealerId={dealer.id}
           hideDealerFilter

@@ -67,6 +67,8 @@
     "durationTitle": "Account Duration (Allocated from Dealer Pool)",
     "durationHint": "Select duration package (standard convention: 1 month = 30 days, 1 year = 360 days):",
     "customDaysLabel": "Enter custom days:",
+    "customDirectDateHint": "Custom mode uses the \"Account Expiration Date (Admin custom)\" field below as the single source of truth.",
+    "notSelectedYet": "No expiration date selected",
     "customMonthsApprox": "(~{{months}} months)",
     "allocatedDaysStandard": "Standard allocated days:",
     "daysUnit": "{{days}} days ({{months}} mo)",
@@ -122,6 +124,9 @@
       "passwordMin": "Password must be at least 8 characters",
       "passwordComplexity": "Password must contain uppercase, lowercase, numbers, and special characters",
       "allocatedDaysMin": "Allocated days must be greater than 0",
+      "customExpirationRequired": "Please select a direct expiration date when using Custom mode.",
+      "customExpirationAfterToday": "Direct expiration date must be at least 1 day after the effective start date.",
+      "invalidDate": "Invalid expiration date.",
       "maxDevicesMin": "Minimum 1 device",
       "maxDevicesMax": "Maximum 50 devices",
       "pastDateNotAllowed": "Past dates are not allowed."

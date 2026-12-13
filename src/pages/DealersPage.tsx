@@ -12,10 +12,13 @@ import {
   EyeOutlined,
   InfoCircleOutlined,
 } from '@ant-design/icons'
-import { Popconfirm, message, Tooltip, Input, Spin, Empty } from 'antd'
+import { Alert, Button, Popconfirm, message, Tooltip, Input, Spin, Empty, Tag } from 'antd'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Dealer, DealerLogoMetadata, DealerStats } from '@/types/dealer'
+import { User } from '@/types/user'
 import { dealerService } from '@/services/dealers/dealerService'
+import { userService } from '@/services/users/userService'
 import { DealerModal } from '@/features/dealers/DealerModal'
 import { DealerDetailDrawer } from '@/features/dealers/DealerDetailDrawer'
 import { DealerLogoThumbnail } from '@/components/dealers/DealerLogoThumbnail'
@@ -25,10 +28,12 @@ const DEALER_TABLE_COLUMNS = '56px 115px minmax(150px, 1.2fr) minmax(130px, 1fr)
 const DEALER_TABLE_MIN_WIDTH = 1055
 
 export const DealersPage: React.FC = () => {
+  const navigate = useNavigate()
   const { t } = useTranslation(['dealers', 'common'])
   const [filter, setFilter] = useState<'all' | 'ACTIVE' | 'EXPIRING' | 'LOCKED'>('all')
   const [searchTerm, setSearchTerm] = useState('')
   const [dealers, setDealers] = useState<Dealer[]>([])
+  const [unlinkedAgents, setUnlinkedAgents] = useState<User[]>([])
   const [stats, setStats] = useState<DealerStats>({ total: 0, active: 0, expiring: 0, locked: 0 })
   const [loading, setLoading] = useState(false)
   const [page, setPage] = useState(0)
@@ -49,6 +54,15 @@ export const DealersPage: React.FC = () => {
     try {
       const data = await dealerService.getDealerStats()
       setStats(data)
+    } catch {
+      // ignore
+    }
+  }, [])
+
+  const fetchUnlinkedAgents = useCallback(async () => {
+    try {
+      const res = await userService.getUsers({ role: 'AGENT', page: 0, size: 100 })
+      setUnlinkedAgents((res.content || []).filter(u => !u.dealerId))
     } catch {
       // ignore
     }
@@ -78,7 +92,8 @@ export const DealersPage: React.FC = () => {
 
   useEffect(() => {
     fetchStats()
-  }, [fetchStats])
+    fetchUnlinkedAgents()
+  }, [fetchStats, fetchUnlinkedAgents])
 
   useEffect(() => {
     fetchDealers()
@@ -249,6 +264,7 @@ export const DealersPage: React.FC = () => {
             onClick={() => {
               fetchDealers()
               fetchStats()
+              fetchUnlinkedAgents()
             }}
             title={t('filters.refresh')}
             style={{
@@ -289,6 +305,51 @@ export const DealersPage: React.FC = () => {
             <PlusOutlined /> {t('addDealer')}
           </button>
         </div>
+
+        {unlinkedAgents.length > 0 && (
+          <Alert
+            type="warning"
+            showIcon
+            message={
+              <span style={{ fontWeight: 600 }}>
+                Có {unlinkedAgents.length} tài khoản AGENT chưa được liên kết với đại lý nào
+              </span>
+            }
+            description={
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4 }}>
+                <span style={{ fontSize: 12 }}>
+                  Các tài khoản chưa gắn đại lý sẽ không hiển thị trong bảng Đại lý bên dưới. Hãy bấm <b>Sửa</b> ở một đại lý &quot;Chưa cấp&quot; để liên kết trực tiếp, hoặc gán trong mục Người dùng:
+                </span>
+                {unlinkedAgents.map(u => {
+                  const q = searchTerm.trim().toLowerCase()
+                  const highlighted =
+                    q.length > 0 &&
+                    (u.username.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
+                  return (
+                    <Tag
+                      key={u.id}
+                      color={highlighted ? 'blue' : 'gold'}
+                      style={{ cursor: 'pointer', fontFamily: "'IBM Plex Mono', monospace" }}
+                      onClick={() => navigate(`/users?username=${encodeURIComponent(u.username)}`)}
+                    >
+                      @{u.username} ({u.email})
+                    </Tag>
+                  )
+                })}
+                <Button
+                  size="small"
+                  onClick={() =>
+                    navigate(
+                      `/users?role=AGENT${searchTerm.trim() ? `&username=${encodeURIComponent(searchTerm.trim())}` : ''}`
+                    )
+                  }
+                >
+                  Mở trong Người dùng
+                </Button>
+              </div>
+            }
+          />
+        )}
 
         {/* Table Container */}
         <div
@@ -676,6 +737,7 @@ export const DealersPage: React.FC = () => {
         onSuccess={() => {
           fetchDealers()
           fetchStats()
+          fetchUnlinkedAgents()
         }}
       />
 

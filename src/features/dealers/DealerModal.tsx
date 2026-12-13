@@ -32,8 +32,11 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import dayjs from 'dayjs'
 import customParseFormat from 'dayjs/plugin/customParseFormat'
+import { Radio } from 'antd'
 import { Dealer, CreateDealerRequest, UpdateDealerRequest } from '@/types/dealer'
+import { User } from '@/types/user'
 import { dealerService, generateDealerCodeLocal } from '@/services/dealers/dealerService'
+import { userService } from '@/services/users/userService'
 import { extractApiError } from '@/utils/error'
 import { disablePastDates, disableDatesBefore, isNotPastDate, isDateRangeValid } from '@/utils/dateRules'
 import { trimOptionalPassword, PASSWORD_REGEX } from '@/utils/passwordRules'
@@ -121,6 +124,10 @@ export const DealerModal: React.FC<DealerModalProps> = ({
   const [submitting, setSubmitting] = useState(false)
   const [generatingCode, setGeneratingCode] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
+  const [unlinkedAgents, setUnlinkedAgents] = useState<User[]>([])
+  const [loadingUnlinkedAgents, setLoadingUnlinkedAgents] = useState(false)
+  const [agentLinkMode, setAgentLinkMode] = useState<'existing' | 'create'>('create')
+  const [selectedExistingAgentId, setSelectedExistingAgentId] = useState<number | undefined>(undefined)
 
   const statusOptions = useMemo(() => [
     { value: 'ACTIVE', label: t('modal.statusActive') },
@@ -190,6 +197,30 @@ export const DealerModal: React.FC<DealerModalProps> = ({
       setGeneratingCode(false)
     }
   }, [setValue])
+
+  useEffect(() => {
+    if (open && isEdit && dealer && !dealer.agentUsername) {
+      setLoadingUnlinkedAgents(true)
+      userService
+        .getUsers({ role: 'AGENT', page: 0, size: 100 })
+        .then(res => {
+          const orphan = (res.content || []).filter(u => !u.dealerId)
+          setUnlinkedAgents(orphan)
+          setAgentLinkMode(orphan.length > 0 ? 'existing' : 'create')
+          setSelectedExistingAgentId(undefined)
+        })
+        .catch(() => {
+          setUnlinkedAgents([])
+        })
+        .finally(() => {
+          setLoadingUnlinkedAgents(false)
+        })
+    } else {
+      setUnlinkedAgents([])
+      setAgentLinkMode('create')
+      setSelectedExistingAgentId(undefined)
+    }
+  }, [open, isEdit, dealer])
 
   useEffect(() => {
     if (open) {
@@ -299,6 +330,7 @@ export const DealerModal: React.FC<DealerModalProps> = ({
 
     try {
       if (isEdit && dealer) {
+        const linkExisting = !dealer.agentUsername && agentLinkMode === 'existing' && Boolean(selectedExistingAgentId)
         const payload: UpdateDealerRequest = {
           code: (values.code || dealer.code).trim().toUpperCase(),
           name: values.name.trim(),
@@ -309,11 +341,15 @@ export const DealerModal: React.FC<DealerModalProps> = ({
           email: values.email?.trim(),
           status: values.status,
           notes: values.notes?.trim(),
-          agentUsername: values.agentUsername?.trim() || undefined,
-          agentEmail: values.agentEmail?.trim() || undefined,
-          agentPassword: agentPass,
-          agentFullName: values.agentFullName?.trim() || undefined,
-          agentPhone: values.agentPhone?.trim() || undefined,
+          ...(linkExisting
+            ? { existingAgentUserId: selectedExistingAgentId }
+            : {
+                agentUsername: values.agentUsername?.trim() || undefined,
+                agentEmail: values.agentEmail?.trim() || undefined,
+                agentPassword: agentPass,
+                agentFullName: values.agentFullName?.trim() || undefined,
+                agentPhone: values.agentPhone?.trim() || undefined,
+              }),
           maxAccounts: values.maxAccounts,
           totalAllocatedDays: values.totalAllocatedDays,
           packageStartDate: values.packageStartDate || null,
@@ -634,17 +670,64 @@ export const DealerModal: React.FC<DealerModalProps> = ({
               />
             </div>
           ) : (
-            <div style={{ marginBottom: 12 }}>
-              <Alert
-                type="info"
-                showIcon
-                icon={<InfoCircleOutlined />}
-                message={t('modal.agentAutoCreateTitle')}
-                description={t('modal.agentAutoCreateDesc')}
-              />
+            <div style={{ marginBottom: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {isEdit && unlinkedAgents.length > 0 && (
+                <div>
+                  <Radio.Group
+                    value={agentLinkMode}
+                    onChange={e => setAgentLinkMode(e.target.value)}
+                    optionType="button"
+                    buttonStyle="solid"
+                    size="small"
+                  >
+                    <Radio.Button value="existing">
+                      Liên kết AGENT có sẵn ({unlinkedAgents.length})
+                    </Radio.Button>
+                    <Radio.Button value="create">
+                      Tạo tài khoản AGENT mới
+                    </Radio.Button>
+                  </Radio.Group>
+                </div>
+              )}
+
+              {isEdit && agentLinkMode === 'existing' && unlinkedAgents.length > 0 ? (
+                <Form.Item
+                  label="Chọn tài khoản AGENT chưa liên kết"
+                  style={{ marginBottom: 4 }}
+                  extra={
+                    <span style={{ fontSize: 11, color: '#6E6D68' }}>
+                      Liên kết trực tiếp tài khoản AGENT hiện có (ví dụ agent1) vào đại lý này mà không tạo trùng tài khoản.
+                    </span>
+                  }
+                >
+                  <Select
+                    allowClear
+                    showSearch
+                    loading={loadingUnlinkedAgents}
+                    placeholder="Chọn tài khoản AGENT (ví dụ: agent1)..."
+                    value={selectedExistingAgentId}
+                    onChange={val => setSelectedExistingAgentId(val)}
+                    optionFilterProp="label"
+                    options={unlinkedAgents.map(u => ({
+                      value: u.id,
+                      label: `@${u.username} (${u.email})${u.fullName ? ' — ' + u.fullName : ''}`,
+                    }))}
+                  />
+                </Form.Item>
+              ) : (
+                <Alert
+                  type="info"
+                  showIcon
+                  icon={<InfoCircleOutlined />}
+                  message={t('modal.agentAutoCreateTitle')}
+                  description={t('modal.agentAutoCreateDesc')}
+                />
+              )}
             </div>
           )}
 
+          {!(isEdit && !dealer?.agentUsername && agentLinkMode === 'existing' && unlinkedAgents.length > 0) && (
+          <>
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
@@ -758,6 +841,8 @@ export const DealerModal: React.FC<DealerModalProps> = ({
               </Form.Item>
             </Col>
           </Row>
+          </>
+          )}
         </Card>
 
         {/* CẤU HÌNH GÓI ACCOUNT ĐẠI LÝ */}

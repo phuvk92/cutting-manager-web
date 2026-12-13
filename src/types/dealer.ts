@@ -115,7 +115,8 @@ export interface UpdateDealerRequest {
   contactPerson?: string
   status?: string
   notes?: string
-  // Cập nhật tài khoản AGENT
+  // Cập nhật hoặc liên kết tài khoản AGENT
+  existingAgentUserId?: number | null
   agentUsername?: string
   agentEmail?: string
   agentPassword?: string

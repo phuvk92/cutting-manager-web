@@ -1,7 +1,7 @@
 {
   "title": "Lịch sử hoạt động",
-  "subtitleAdmin": "Giám sát toàn bộ hoạt động API V2, giao dịch lượt cắt, hoạt động SVG và phiên đăng nhập toàn hệ thống (UTC+7)",
-  "subtitleDealer": "Giám sát hoạt động của các người dùng thuộc đại lý của bạn (UTC+7)",
+  "subtitleAdmin": "Giám sát toàn bộ hoạt động API V2, lịch sử cắt, hoạt động SVG và phiên đăng nhập toàn hệ thống (UTC+7)",
+  "subtitleDealer": "Giám sát lịch sử cắt và hoạt động của các người dùng thuộc đại lý của bạn (UTC+7)",
   "dealerScopeBadge": "Phạm vi đại lý: {{name}}",
   "globalScopeBadge": "Phạm vi: Toàn hệ thống",
   "noData": "Chưa có dữ liệu",
@@ -10,14 +10,14 @@
     "overview": "Tổng quan",
     "all": "Tất cả hoạt động",
     "svg": "Hoạt động SVG",
-    "transactions": "Giao dịch lượt cắt",
+    "transactions": "Lịch sử cắt",
     "logins": "Đăng nhập & Thiết bị",
     "logo": "Logo đại lý"
   },
   "blockers": {
     "title": "Phạm vi dữ liệu API V2 hiện có từ Backend",
-    "adminNote": "Đã tích hợp dữ liệu thực từ Audit Log V2 (/api/admin/audit/v2), Cut Quota Ledger (/api/admin/cut-quota/ledger), Share Activity (/api/admin/shares/activity-history), User Saved Files V2 (/api/admin/v2/user-files), Users & Devices. Các mục Lịch sử lệnh cắt chi tiết (/api/v1/cuts là V1 & chỉ scope theo máy), Nhật ký mở mẫu kho thiết kế (OPEN_FILE chỉ có ở V1 /api/audit-logs) và biểu đồ chuỗi thời gian chưa có API V2 từ Backend nên hiển thị 'Không có dữ liệu'.",
-    "dealerNote": "Vì yêu cầu bảo mật Multi-Tenant & chỉ sử dụng API V2: Đại lý hiện xem được Tổng quan phạm vi đại lý, Bản lưu SVG V2 (/api/agent/v2/user-files), và Đăng nhập & Thiết bị của user thuộc đại lý (/api/users, /api/devices). Backend chưa cung cấp API V2 theo đại lý cho Audit Log V2, Sổ cái giao dịch lượt cắt, Lịch sử lệnh cắt và Lịch sử mở mẫu SVG."
+    "adminNote": "Đã tích hợp dữ liệu thực từ Audit Log V2 (/api/admin/audit/v2), Lịch sử cắt V2 (/api/v2/cut-history), Sổ cái quỹ lượt cắt (/api/admin/cut-quota/ledger), Share Activity (/api/admin/shares/activity-history), User Saved Files V2 (/api/admin/v2/user-files), Users & Devices. Nhật ký mở mẫu kho thiết kế (OPEN_FILE chỉ có ở V1 /api/audit-logs) và biểu đồ chuỗi thời gian chưa có API V2 từ Backend nên hiển thị 'Chưa có dữ liệu'.",
+    "dealerNote": "Tuân thủ bảo mật Multi-Tenant & API V2: Đại lý xem được Tổng quan đại lý, Lịch sử cắt V2 thuộc phạm vi đại lý (/api/v2/cut-history), Bản lưu SVG V2 (/api/agent/v2/user-files), Đăng nhập & Thiết bị (/api/v2/sessions, /api/users, /api/devices) và Lịch sử Logo đại lý. Nhật ký mở mẫu kho thiết kế chưa có API V2 nên hiển thị 'Chưa có dữ liệu'."
   },
   "cards": {
     "totalUsers": "Tổng số User",
@@ -26,6 +26,7 @@
     "activeDealers": "Đại lý đang hoạt động",
     "v2SavedFiles": "Bản SVG V2 đã lưu",
     "apiV2Requests": "Lượt gọi API V2",
+    "totalCutJobs": "Tổng lệnh cắt",
     "cutQuotaConsumed": "Lượt cắt đã tiêu thụ",
     "cutQuotaAllocated": "Tổng lượt cắt đã cấp",
     "cutQuotaRefunded": "Tổng lượt cắt đã hoàn",

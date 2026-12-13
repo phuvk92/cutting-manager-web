@@ -31,7 +31,7 @@ import {
 } from '@/components/common/SessionStatusTags'
 import { SvgAccessHistoryTable } from './SvgAccessHistoryTable'
 import { ActivityHistoryTable } from './ActivityHistoryTable'
-import { CreditTransactionTable } from './CreditTransactionTable'
+import { CutHistoryPanel } from './CutHistoryPanel'
 
 interface UserActivityPanelProps {
   scope: ActivityScope
@@ -52,7 +52,7 @@ export const UserActivityPanel: React.FC<UserActivityPanelProps> = ({
   const [devices, setDevices] = useState<UserDevice[]>([])
   const [loginEvents, setLoginEvents] = useState<LoginSessionEvent[]>([])
   const [savedFilesTotal, setSavedFilesTotal] = useState<number | null>(null)
-  const [ledgerTotal, setLedgerTotal] = useState<number | null>(null)
+  const [cutJobsTotal, setCutJobsTotal] = useState<number | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [reloadTick, setReloadTick] = useState(0)
@@ -86,16 +86,11 @@ export const UserActivityPanel: React.FC<UserActivityPanelProps> = ({
         .getUserFilesV2(scope, { userId: user.id, page: 0, size: 1 }, controller.signal)
         .then(p => setSavedFilesTotal(p.totalElements ?? 0))
         .catch(() => setSavedFilesTotal(null)),
+      activityHistoryService
+        .getCutHistoryStatsV2(scope, { userId: user.id }, controller.signal)
+        .then(s => setCutJobsTotal(s.totalJobs ?? 0))
+        .catch(() => setCutJobsTotal(null)),
     ]
-
-    if (isAdmin) {
-      tasks.push(
-        activityHistoryService
-          .getCutQuotaLedger(scope, { userId: user.id, page: 0, size: 1 }, controller.signal)
-          .then(p => setLedgerTotal(p.totalElements ?? 0))
-          .catch(() => setLedgerTotal(null))
-      )
-    }
 
     Promise.all(tasks).finally(() => {
       if (!controller.signal.aborted) setLoading(false)
@@ -323,6 +318,24 @@ export const UserActivityPanel: React.FC<UserActivityPanelProps> = ({
         />
       ),
     },
+    {
+      key: 'cutHistory',
+      label: (
+        <Space size={6}>
+          <ScissorOutlined />
+          <span>Lịch sử cắt</span>
+        </Space>
+      ),
+      children: (
+        <CutHistoryPanel
+          scope={scope}
+          initialUserId={detailUser.id}
+          initialUsername={detailUser.username}
+          hideFilters
+          hideDealerFilter
+        />
+      ),
+    },
     ...(isAdmin
       ? [
           {
@@ -335,24 +348,6 @@ export const UserActivityPanel: React.FC<UserActivityPanelProps> = ({
             ),
             children: (
               <ActivityHistoryTable
-                scope={scope}
-                initialUserId={detailUser.id}
-                initialUsername={detailUser.username}
-                hideFilters
-                hideDealerFilter
-              />
-            ),
-          },
-          {
-            key: 'ledger',
-            label: (
-              <Space size={6}>
-                <ScissorOutlined />
-                <span>Giao dịch lượt cắt</span>
-              </Space>
-            ),
-            children: (
-              <CreditTransactionTable
                 scope={scope}
                 initialUserId={detailUser.id}
                 initialUsername={detailUser.username}
@@ -408,9 +403,9 @@ export const UserActivityPanel: React.FC<UserActivityPanelProps> = ({
         </Col>
         <Col xs={12} sm={6}>
           <Card size="small" style={{ background: '#F8FAFC', borderColor: '#E5E7EB' }}>
-            <div style={{ fontSize: 12, color: '#475569' }}>Giao dịch lượt cắt</div>
-            <div style={{ fontSize: 18, fontWeight: 700, color: '#D97706', marginTop: 2, fontFamily: "'IBM Plex Mono', monospace" }}>
-              {isAdmin && ledgerTotal !== null ? ledgerTotal.toLocaleString('vi-VN') : t('noData')}
+            <div style={{ fontSize: 12, color: '#475569' }}>Lịch sử cắt</div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: '#7C3AED', marginTop: 2, fontFamily: "'IBM Plex Mono', monospace" }}>
+              {cutJobsTotal !== null ? cutJobsTotal.toLocaleString('vi-VN') : t('noData')}
             </div>
           </Card>
         </Col>

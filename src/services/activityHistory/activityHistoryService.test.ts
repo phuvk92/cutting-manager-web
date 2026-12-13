@@ -140,4 +140,27 @@ describe('activityHistoryService & tenant isolation', () => {
 
     await expect(activityHistoryService.getDealerLogoHistory(userScope, {})).rejects.toThrow(/FORBIDDEN_ROLE/)
   })
+
+  it('routes getCutHistoryV2 & getCutHistoryStatsV2 to /v2/cut-history and strips dealerId for AGENT', async () => {
+    const getSpy = vi.spyOn(axiosClient, 'get').mockResolvedValue({
+      data: { content: [], totalElements: 0, totalPages: 0, page: 0, size: 20 },
+    } as never)
+
+    await activityHistoryService.getCutHistoryV2(agentScope, { dealerId: 999, page: 0, size: 20 })
+    expect(getSpy).toHaveBeenCalledWith('/v2/cut-history', expect.objectContaining({
+      params: expect.not.objectContaining({ dealerId: 999 }),
+    }))
+
+    await activityHistoryService.getCutHistoryStatsV2(agentScope, { dealerId: 999 })
+    expect(getSpy).toHaveBeenCalledWith('/v2/cut-history/stats', expect.objectContaining({
+      params: expect.not.objectContaining({ dealerId: 999 }),
+    }))
+
+    await activityHistoryService.getCutHistoryV2(adminScope, { dealerId: 12, outcome: 'RECUT', page: 0, size: 20 })
+    expect(getSpy).toHaveBeenCalledWith('/v2/cut-history', expect.objectContaining({
+      params: expect.objectContaining({ dealerId: 12, outcome: 'RECUT' }),
+    }))
+
+    await expect(activityHistoryService.getCutHistoryV2(userScope, {})).rejects.toThrow(/FORBIDDEN_ROLE/)
+  })
 })

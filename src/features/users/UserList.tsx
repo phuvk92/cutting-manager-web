@@ -41,7 +41,7 @@ import { formatLastLoginVietnam } from '@/utils/activityTime'
 import { UserModal } from './UserModal'
 import { ResetPasswordModal } from './ResetPasswordModal'
 import { DealerPackageBanner } from '@/features/dealers/DealerPackageBanner'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuthStore } from '@/stores/authStore'
 import { useActivityScope } from '@/features/activityHistory/ActivityPermissionGuard'
 import { UserActivityDrawer } from '@/features/activityHistory/UserActivityPanel'
@@ -56,6 +56,9 @@ export interface UserListProps {
 export const UserList: React.FC<UserListProps> = ({ onStatsChange, onStatsLoading }) => {
   const { t } = useTranslation(['users', 'common'])
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const initialUsernameParam = searchParams.get('username') || ''
+  const initialRoleParam = searchParams.get('role') as Role | null
   const { user: currentUser } = useAuthStore()
   const activityScope = useActivityScope()
   const isAdmin = currentUser?.role === 'ADMIN'
@@ -68,9 +71,11 @@ export const UserList: React.FC<UserListProps> = ({ onStatsChange, onStatsLoadin
   // Filters & Pagination state
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
-  const [usernameInput, setUsernameInput] = useState('')
+  const [usernameInput, setUsernameInput] = useState(initialUsernameParam)
   const [emailInput, setEmailInput] = useState('')
-  const [selectedRole, setSelectedRole] = useState<Role | undefined>(undefined)
+  const [selectedRole, setSelectedRole] = useState<Role | undefined>(
+    initialRoleParam && ['ADMIN', 'AGENT', 'USER'].includes(initialRoleParam) ? initialRoleParam : undefined
+  )
   const [selectedEnabled, setSelectedEnabled] = useState<boolean | undefined>(undefined)
   const [selectedExpiration, setSelectedExpiration] = useState<string | undefined>(undefined)
   const [selectedPresence, setSelectedPresence] = useState<PresenceStatus | undefined>(undefined)

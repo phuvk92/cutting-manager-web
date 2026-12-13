@@ -278,4 +278,48 @@ export const activityExportService = {
     const prefix = isAdmin ? 'pcut-devices-activity' : `pcut-dealer-${scope.dealerId ?? 'own'}-devices`
     triggerCsvDownload(`${prefix}-${Date.now()}.csv`, buildCsvContent(headers, rows))
   },
+
+  async exportCutHistoryV2ServerCsv(
+    scope: ActivityScope,
+    params: {
+      dealerId?: number
+      userId?: number
+      username?: string
+      outcome?: string
+      status?: string
+      q?: string
+      from?: string
+      to?: string
+    },
+    signal?: AbortSignal
+  ): Promise<void> {
+    if (scope.role !== 'ADMIN' && scope.role !== 'AGENT') {
+      throw new Error('FORBIDDEN_ROLE')
+    }
+    const isAdmin = scope.role === 'ADMIN'
+    const cleanParams: Record<string, unknown> = {}
+    Object.entries({
+      ...params,
+      dealerId: isAdmin ? params.dealerId : undefined,
+    }).forEach(([key, val]) => {
+      if (val !== undefined && val !== null && val !== '' && val !== 'ALL') {
+        cleanParams[key] = val
+      }
+    })
+    const response = await axiosClient.get(API_ENDPOINTS.V2_CUT_HISTORY_EXPORT, {
+      params: cleanParams,
+      responseType: 'blob',
+      signal,
+    })
+    const blob = new Blob([response.data], { type: 'text/csv;charset=utf-8;' })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    const prefix = isAdmin ? 'pcut-lich-su-cat' : `pcut-dealer-${scope.dealerId ?? 'own'}-lich-su-cat`
+    link.setAttribute('download', `${prefix}-${Date.now()}.csv`)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
+  },
 }

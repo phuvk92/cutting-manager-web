@@ -21,7 +21,7 @@ import {
 import { ActivityOverview } from '@/features/activityHistory/ActivityOverview'
 import { ActivityHistoryTable } from '@/features/activityHistory/ActivityHistoryTable'
 import { SvgAccessHistoryTable } from '@/features/activityHistory/SvgAccessHistoryTable'
-import { CreditTransactionTable } from '@/features/activityHistory/CreditTransactionTable'
+import { CutHistoryPanel } from '@/features/activityHistory/CutHistoryPanel'
 import { LoginDeviceActivityTable } from '@/features/activityHistory/LoginDeviceActivityTable'
 import { DealerLogoHistoryTable } from '@/features/activityHistory/DealerLogoHistoryTable'
 import { UserActivityDrawer } from '@/features/activityHistory/UserActivityPanel'
@@ -160,29 +160,26 @@ export const ActivityHistoryPage: React.FC = () => {
         />
       ) : null,
     },
-    ...(isAdmin
-      ? [
-          {
-            key: 'transactions',
-            label: (
-              <Space size={6}>
-                <ScissorOutlined />
-                <span>{t('tabs.transactions')}</span>
-              </Space>
-            ),
-            children: scope ? (
-              <CreditTransactionTable
-                scope={scope}
-                initialUsername={initialUsername}
-                initialUserId={initialUserId}
-                initialDealerId={initialDealerId}
-                onSelectUsername={handleOpenUserDrawer}
-                onSelectDealer={handleSelectDealer}
-              />
-            ) : null,
-          },
-        ]
-      : []),
+    {
+      key: 'transactions',
+      label: (
+        <Space size={6}>
+          <ScissorOutlined />
+          <span>{t('tabs.transactions')}</span>
+        </Space>
+      ),
+      children: scope ? (
+        <CutHistoryPanel
+          scope={scope}
+          initialUsername={initialUsername}
+          initialUserId={initialUserId}
+          initialDealerId={initialDealerId}
+          hideDealerFilter={!isAdmin}
+          onSelectUsername={handleOpenUserDrawer}
+          onSelectDealer={handleSelectDealer}
+        />
+      ) : null,
+    },
     {
       key: 'logins',
       label: (

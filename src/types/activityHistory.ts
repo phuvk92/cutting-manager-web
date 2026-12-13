@@ -55,11 +55,52 @@ export interface ActivityFilterState {
   shareAction?: string // CREATE | VERIFY | PREVIEW | DOWNLOAD | REVOKE | EXPIRE
   sortBy?: string
   sortDirection?: 'ASC' | 'DESC'
+  outcome?: string
   clientType?: string
   eventType?: string
   presenceStatus?: PresenceStatus | 'ALL'
   sessionStatus?: SessionStatus | 'ALL'
   deviceStatus?: DeviceStatus | 'ALL'
+}
+
+export interface CutJobV2Record {
+  id: number
+  cutAt: string
+  createdAt?: string | null
+  vehicleLabel?: string | null
+  partLabel?: string | null
+  filmUsage?: string | null
+  filmUsageMeters?: number | null
+  duration?: string | null
+  outcome: 'COMPLETED' | 'RECUT' | 'MISALIGNED' | string
+  status?: string | null
+  cutsConsumed?: number | null
+  balanceBefore?: number | null
+  balanceAfter?: number | null
+  userId?: number | null
+  username?: string | null
+  dealerId?: number | null
+  dealerName?: string | null
+  deviceId?: number | null
+  deviceName?: string | null
+  designId?: string | null
+  designVersion?: number | null
+  designAvailable?: boolean
+  requestId?: string | null
+}
+
+export interface CutHistoryStatsV2 {
+  totalJobs: number
+  completedJobs: number
+  recutJobs: number
+  misalignedJobs: number
+  errorJobs: number
+  totalFilmMeters?: number | null
+  filmUsedDisplay?: string | null
+  uniqueVehicles: number
+  uniqueWorkers: number
+  totalCutsConsumed: number
+  workers: string[]
 }
 
 export interface CutQuotaLedgerRecord {
@@ -130,6 +171,7 @@ export interface ActivityOverviewData {
 
 export type ActivityDrawerItem =
   | { kind: 'AUDIT_V2'; data: AuditLogV2Record }
+  | { kind: 'CUT_JOB_V2'; data: CutJobV2Record }
   | { kind: 'CREDIT_LEDGER'; data: CutQuotaLedgerRecord }
   | { kind: 'SHARE_ACTIVITY'; data: AdminShareActivity }
   | { kind: 'USER_FILE_V2'; data: UserSavedFile }

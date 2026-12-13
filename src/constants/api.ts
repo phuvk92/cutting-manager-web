@@ -136,4 +136,10 @@ export const API_ENDPOINTS = {
   DEALER_ADMIN_LOGO_FILE: (dealerId: number | string) => `/v2/dealers/${dealerId}/logo/file`,
   DEALER_ADMIN_LOGO_HISTORY: (dealerId: number | string) => `/v2/dealers/${dealerId}/logo/history`,
   DEALER_LOGO_HISTORY: '/v2/dealers/logo-history',
+
+  // Lịch sử cắt V2 (ADMIN global & AGENT tenant-isolated)
+  V2_CUT_HISTORY: '/v2/cut-history',
+  V2_CUT_HISTORY_STATS: '/v2/cut-history/stats',
+  V2_CUT_HISTORY_DETAIL: (id: number | string) => `/v2/cut-history/${id}`,
+  V2_CUT_HISTORY_EXPORT: '/v2/cut-history/export',
 } as const
