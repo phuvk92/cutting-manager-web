@@ -1,6 +1,4 @@
 import { AuditLogV2Record, AuditLogV2Stats } from './auditV2'
-import { AdminShareActivity, AdminShareStats } from './adminShare'
-import { UserSavedFile } from './userSavedFile'
 import { User } from './user'
 import {
   DeviceStats,
@@ -26,10 +24,8 @@ export type DatePresetKey =
 export type ActivityTabKey =
   | 'overview'
   | 'all'
-  | 'svg'
   | 'transactions'
   | 'logins'
-  | 'logo'
 
 export interface ActivityScope {
   role: 'ADMIN' | 'AGENT' | 'USER'
@@ -48,11 +44,10 @@ export interface ActivityFilterState {
   dealerId?: number
   userId?: number
   username?: string
-  activityCategory?: 'ALL' | 'SVG_OPEN' | 'CUT_JOB' | 'CREDIT_ADD' | 'CREDIT_DEDUCT' | 'CREDIT_REFUND' | 'LOGIN' | 'API_V2'
+  activityCategory?: 'ALL' | 'CUT_JOB' | 'CREDIT_ADD' | 'CREDIT_DEDUCT' | 'CREDIT_REFUND' | 'LOGIN' | 'API_V2'
   httpMethod?: string
   status?: string // ALL | SUCCESS | FAIL | REFUNDED
   transactionType?: string // ALLOCATE | CONSUME | REFUND | ADJUST
-  shareAction?: string // CREATE | VERIFY | PREVIEW | DOWNLOAD | REVOKE | EXPIRE
   sortBy?: string
   sortDirection?: 'ASC' | 'DESC'
   outcome?: string
@@ -161,11 +156,8 @@ export interface ActivityOverviewData {
   sessionSummary?: SessionSummaryV2 | null
   auditV2Stats: AuditLogV2Stats | null
   cutQuotaStats: CutQuotaStatsRecord | null
-  shareStats: AdminShareStats | null
-  v2SavedFilesCount: number | null
   /** Missing backend API V2 metrics are explicitly null (never defaulted to 0) */
   totalCutJobs: number | null
-  totalSvgOpens: number | null
   partialErrors?: string[]
 }
 
@@ -173,8 +165,6 @@ export type ActivityDrawerItem =
   | { kind: 'AUDIT_V2'; data: AuditLogV2Record }
   | { kind: 'CUT_JOB_V2'; data: CutJobV2Record }
   | { kind: 'CREDIT_LEDGER'; data: CutQuotaLedgerRecord }
-  | { kind: 'SHARE_ACTIVITY'; data: AdminShareActivity }
-  | { kind: 'USER_FILE_V2'; data: UserSavedFile }
   | { kind: 'USER_LOGIN'; data: User }
   | { kind: 'DEVICE_ACTIVITY'; data: SystemDevice }
   | { kind: 'SESSION_EVENT'; data: LoginSessionEvent }
@@ -182,9 +172,6 @@ export type ActivityDrawerItem =
 export type {
   AuditLogV2Record,
   AuditLogV2Stats,
-  AdminShareActivity,
-  AdminShareStats,
-  UserSavedFile,
   User,
   SystemDevice,
   DeviceStats,

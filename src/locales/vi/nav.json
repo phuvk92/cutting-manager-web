@@ -22,11 +22,9 @@
     "shareManagement": "Quản lý chia sẻ file",
     "activityOverview": "Tổng quan",
     "activityAll": "Tất cả hoạt động",
-    "activitySvg": "Hoạt động SVG",
     "activityTransactions": "Lịch sử cắt",
     "activityLogins": "Đăng nhập & Thiết bị",
-    "dealerSettings": "Cài đặt đại lý",
-    "activityLogo": "Logo đại lý"
+    "dealerSettings": "Cài đặt đại lý"
   },
   "serverStatus": {
     "title": "Máy chủ",

@@ -39,16 +39,13 @@ import { extractApiError } from '@/utils/error'
 import {
   disablePastDates,
   disableDatesOnOrBeforeToday,
-  isNotPastDate,
   getBusinessTodayString,
-  diffCalendarDays,
   formatIsoDateVN,
 } from '@/utils/dateRules'
 import { calculateUserDurationSummary } from '@/utils/userDuration'
-import { trimPassword, PASSWORD_REGEX } from '@/utils/passwordRules'
-import { createUsernameZodSchema } from '@/utils/usernameRules'
+import { trimPassword } from '@/utils/passwordRules'
+import { getCreateUserSchema, getEditUserSchema } from './userFormSchemas'
 import { UserDevicesPanel } from './UserDevicesPanel'
-
 
 const DURATION_PRESET_CONFIG = [
   { key: 'preset_1m', days: 30 },
@@ -60,152 +57,8 @@ const DURATION_PRESET_CONFIG = [
   { key: 'preset_custom', days: -1 },
 ]
 
-const getCreateSchema = (
-  t: (key: string, options?: any) => string,
-  options?: { isAdmin?: boolean; isCustomDuration?: boolean; businessTodayStr?: string }
-) => z.object({
-  username: createUsernameZodSchema(t, false),
-  email: z
-    .string()
-    .email(t('modal.validation.emailInvalid', { defaultValue: 'Vui lòng nhập địa chỉ email hợp lệ' }))
-    .max(255, t('modal.validation.emailMax', { defaultValue: 'Tối đa 255 ký tự' })),
-  fullName: z.string().max(255, t('modal.validation.fullNameMax', { defaultValue: 'Tối đa 255 ký tự' })).nullable().optional().or(z.literal('')),
-  phone: z.string().max(50, t('modal.validation.phoneMax', { defaultValue: 'Tối đa 50 ký tự' })).nullable().optional().or(z.literal('')),
-  password: z
-    .string()
-    .transform(trimPassword)
-    .refine(val => val.length >= 8, {
-      message: t('modal.validation.passwordMin', { defaultValue: 'Mật khẩu phải có ít nhất 8 ký tự' }),
-    })
-    .refine(val => PASSWORD_REGEX.test(val), {
-      message: t('modal.validation.passwordComplexity', {
-        defaultValue: 'Mật khẩu phải chứa chữ hoa, chữ thường, số và ký tự đặc biệt',
-      }),
-    }),
-  role: z.enum(['ADMIN', 'AGENT', 'USER'] as const),
-  dealerId: z.number().nullable().optional(),
-  enabled: z.boolean(),
-  allocatedDays: z.number().int().min(1, t('modal.validation.allocatedDaysMin', { defaultValue: 'Số ngày phân bổ phải lớn hơn 0' })).nullable().optional(),
-  expirationDate: z
-    .string()
-    .nullable()
-    .optional()
-    .refine(
-      (val) => isNotPastDate(val),
-      {
-        message: t('modal.validation.pastDateNotAllowed', { defaultValue: 'Không được chọn ngày trong quá khứ.' }),
-      }
-    ),
-  partCategoryIds: z.array(z.number()),
-}).superRefine((data, ctx) => {
-  if (options?.isAdmin && data.role === 'USER' && options?.isCustomDuration) {
-    if (!data.expirationDate) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['expirationDate'],
-        message: t('modal.validation.customExpirationRequired', {
-          defaultValue: 'Vui lòng chọn ngày hết hạn trực tiếp khi chọn chế độ Tùy chỉnh.',
-        }),
-      })
-      return
-    }
-    const todayStr = options.businessTodayStr || getBusinessTodayString()
-    const diff = diffCalendarDays(todayStr, data.expirationDate)
-    if (diff === null) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['expirationDate'],
-        message: t('modal.validation.invalidDate', { defaultValue: 'Ngày hết hạn không hợp lệ.' }),
-      })
-    } else if (diff < 0) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['expirationDate'],
-        message: t('modal.validation.pastDateNotAllowed', { defaultValue: 'Không được chọn ngày trong quá khứ.' }),
-      })
-    } else if (diff === 0) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['expirationDate'],
-        message: t('modal.validation.customExpirationAfterToday', {
-          defaultValue: 'Ngày hết hạn trực tiếp phải sau ngày bắt đầu hiệu lực ít nhất 1 ngày.',
-        }),
-      })
-    }
-  }
-})
-
-const getEditSchema = (
-  t: (key: string, options?: any) => string,
-  initialExpirationDate?: string | null,
-  options?: { isAdmin?: boolean; isCustomDuration?: boolean; businessTodayStr?: string }
-) => z.object({
-  username: createUsernameZodSchema(t, true),
-  email: z
-    .string()
-    .email(t('modal.validation.emailInvalid', { defaultValue: 'Vui lòng nhập địa chỉ email hợp lệ' }))
-    .max(255, t('modal.validation.emailMax', { defaultValue: 'Tối đa 255 ký tự' })),
-  fullName: z.string().max(255, t('modal.validation.fullNameMax', { defaultValue: 'Tối đa 255 ký tự' })).nullable().optional().or(z.literal('')),
-  phone: z.string().max(50, t('modal.validation.phoneMax', { defaultValue: 'Tối đa 50 ký tự' })).nullable().optional().or(z.literal('')),
-  role: z.enum(['ADMIN', 'AGENT', 'USER'] as const),
-  dealerId: z.number().nullable().optional(),
-  enabled: z.boolean(),
-  allocatedDays: z.number().int().min(1, t('modal.validation.allocatedDaysMin', { defaultValue: 'Số ngày phân bổ phải lớn hơn 0' })).nullable().optional(),
-  expirationDate: z
-    .string()
-    .nullable()
-    .optional()
-    .refine(
-      (val) => isNotPastDate(val, initialExpirationDate),
-      {
-        message: t('modal.validation.pastDateNotAllowed', { defaultValue: 'Không được chọn ngày trong quá khứ.' }),
-      }
-    ),
-  maxDevices: z.number().int().min(1, t('modal.validation.maxDevicesMin', { defaultValue: 'Tối thiểu 1 máy' })).max(50, t('modal.validation.maxDevicesMax', { defaultValue: 'Tối đa 50 máy' })).nullable().optional(),
-  partCategoryIds: z.array(z.number()),
-}).superRefine((data, ctx) => {
-  if (options?.isAdmin && data.role === 'USER' && options?.isCustomDuration) {
-    if (!data.expirationDate) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['expirationDate'],
-        message: t('modal.validation.customExpirationRequired', {
-          defaultValue: 'Vui lòng chọn ngày hết hạn trực tiếp khi chọn chế độ Tùy chỉnh.',
-        }),
-      })
-      return
-    }
-    if (initialExpirationDate && data.expirationDate === initialExpirationDate) {
-      return
-    }
-    const todayStr = options.businessTodayStr || getBusinessTodayString()
-    const diff = diffCalendarDays(todayStr, data.expirationDate)
-    if (diff === null) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['expirationDate'],
-        message: t('modal.validation.invalidDate', { defaultValue: 'Ngày hết hạn không hợp lệ.' }),
-      })
-    } else if (diff < 0) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['expirationDate'],
-        message: t('modal.validation.pastDateNotAllowed', { defaultValue: 'Không được chọn ngày trong quá khứ.' }),
-      })
-    } else if (diff === 0) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['expirationDate'],
-        message: t('modal.validation.customExpirationAfterToday', {
-          defaultValue: 'Ngày hết hạn trực tiếp phải sau ngày bắt đầu hiệu lực ít nhất 1 ngày.',
-        }),
-      })
-    }
-  }
-})
-
-const defaultCreateSchema = getCreateSchema((_k, opts) => opts?.defaultValue || '')
-const defaultEditSchema = getEditSchema((_k, opts) => opts?.defaultValue || '')
+const defaultCreateSchema = getCreateUserSchema((_k, opts) => opts?.defaultValue || '')
+const defaultEditSchema = getEditUserSchema((_k, opts) => opts?.defaultValue || '')
 
 type CreateFormData = z.infer<typeof defaultCreateSchema>
 type EditFormData = z.infer<typeof defaultEditSchema>
@@ -259,12 +112,12 @@ export const UserModal: React.FC<UserModalProps> = ({
   const schema = useMemo(
     () =>
       isEdit
-        ? getEditSchema(t, user?.expirationDate, {
+        ? getEditUserSchema(t, user?.expirationDate, {
             isAdmin,
             isCustomDuration: selectedPreset === -1,
             businessTodayStr,
           })
-        : getCreateSchema(t, {
+        : getCreateUserSchema(t, {
             isAdmin,
             isCustomDuration: selectedPreset === -1,
             businessTodayStr,
@@ -278,6 +131,7 @@ export const UserModal: React.FC<UserModalProps> = ({
     watch,
     setValue,
     setError,
+    clearErrors,
     formState: { errors },
   } = useForm<CreateFormData | EditFormData>({
     resolver: zodResolver(schema),
@@ -532,15 +386,17 @@ export const UserModal: React.FC<UserModalProps> = ({
           email: editData.email.trim(),
           fullName: editData.fullName?.trim() || undefined,
           phone: editData.phone?.trim() || undefined,
-          role: editData.role as Role,
-          dealerId: editData.dealerId ? editData.dealerId : 0,
+          role: isAdmin ? (editData.role as Role) : undefined,
+          dealerId: editData.role === 'ADMIN' ? 0 : (editData.dealerId ? editData.dealerId : 0),
           enabled: editData.enabled ?? true,
           allocatedDays: isAgent
             ? (effectiveAllocatedDays ?? undefined)
             : (watchedRole === 'USER' ? (effectiveAllocatedDays ?? undefined) : undefined),
           expirationDate: isAgent
             ? (quotaCalculations.projectedExpStr ?? null)
-            : (editData.expirationDate ? editData.expirationDate : null),
+            : (watchedRole === 'ADMIN'
+                ? null
+                : (editData.expirationDate ? editData.expirationDate : null)),
           ...(isAdmin ? { maxDevices: editData.maxDevices ?? 0 } : {}),
           partCategoryIds: editData.partCategoryIds || [],
         }
@@ -555,14 +411,16 @@ export const UserModal: React.FC<UserModalProps> = ({
           phone: createData.phone?.trim() || undefined,
           password: trimPassword(createData.password),
           role: !isAdmin ? 'USER' : (createData.role as Role),
-          dealerId: !isAdmin ? currentUser?.dealerId : (createData.dealerId ?? undefined),
+          dealerId: !isAdmin
+            ? currentUser?.dealerId
+            : (createData.role === 'ADMIN' ? undefined : (createData.dealerId ?? undefined)),
           enabled: createData.enabled ?? true,
           allocatedDays: isAgent
             ? (effectiveAllocatedDays ?? undefined)
             : (watchedRole === 'USER' ? (effectiveAllocatedDays ?? undefined) : undefined),
           expirationDate: isAgent
             ? (quotaCalculations.projectedExpStr ?? null)
-            : (watchedRole === 'USER' && selectedPreset !== -1
+            : (watchedRole === 'ADMIN' || (watchedRole === 'USER' && selectedPreset !== -1)
                 ? null
                 : (createData.expirationDate ? createData.expirationDate : null)),
           partCategoryIds: createData.partCategoryIds || [],
@@ -574,7 +432,7 @@ export const UserModal: React.FC<UserModalProps> = ({
       onClose()
     } catch (err) {
       const apiError = extractApiError(err, isEdit ? t('modal.updateFailed') : t('modal.createFailed'))
-      if (apiError.field && (apiError.field === 'username' || apiError.field === 'email' || apiError.field === 'password')) {
+      if (apiError.field && (apiError.field === 'username' || apiError.field === 'email' || apiError.field === 'password' || apiError.field === 'dealerId')) {
         setError(apiError.field as any, { type: 'server', message: apiError.message })
       }
       setErrorMessage(apiError.message)
@@ -719,11 +577,16 @@ export const UserModal: React.FC<UserModalProps> = ({
           ) : (
             <Form.Item
               label={t("modal.dealer")}
+              required={!isEdit && watchedRole !== 'ADMIN'}
               validateStatus={errors.dealerId ? 'error' : ''}
               help={errors.dealerId?.message}
               extra={
-                <span style={{ fontSize: 11, color: '#8A8983' }}>
-                  {t('modal.activeDealersHelp')}
+                <span style={{ fontSize: 11, color: watchedRole === 'ADMIN' ? '#D97706' : '#8A8983' }}>
+                  {watchedRole === 'ADMIN'
+                    ? t('modal.dealerNotApplicableAdminHelp', {
+                        defaultValue: 'Tài khoản Quản trị viên (ADMIN) quản trị toàn hệ thống, không trực thuộc đại lý.',
+                      })
+                    : t('modal.activeDealersHelp')}
                 </span>
               }
             >
@@ -734,8 +597,15 @@ export const UserModal: React.FC<UserModalProps> = ({
                   <Select
                     {...field}
                     loading={loadingDealers}
-                    placeholder={t("modal.dealerPlaceholder")}
-                    allowClear
+                    disabled={watchedRole === 'ADMIN'}
+                    placeholder={
+                      watchedRole === 'ADMIN'
+                        ? t('modal.dealerNotApplicableAdmin', { defaultValue: 'Không áp dụng cho tài khoản ADMIN' })
+                        : !isEdit
+                          ? t('modal.dealerRequiredPlaceholder', { defaultValue: 'Chọn đại lý trực thuộc' })
+                          : t('modal.dealerPlaceholder')
+                    }
+                    allowClear={isEdit}
                     showSearch
                     optionFilterProp="children"
                     filterOption={(input, option) =>
@@ -827,7 +697,18 @@ export const UserModal: React.FC<UserModalProps> = ({
               name="role"
               control={control}
               render={({ field }) => (
-                <Select {...field} placeholder={t("modal.rolePlaceholder")} disabled={!isAdmin}>
+                <Select
+                  {...field}
+                  placeholder={t("modal.rolePlaceholder")}
+                  disabled={!isAdmin}
+                  onChange={nextRole => {
+                    field.onChange(nextRole)
+                    if (nextRole === 'ADMIN') {
+                      setValue('dealerId', null, { shouldValidate: true })
+                      clearErrors('dealerId')
+                    }
+                  }}
+                >
                   {isAdmin && <Select.Option value="ADMIN">{t("modal.adminRole")}</Select.Option>}
                   {isAdmin && <Select.Option value="AGENT">{t("modal.agentRole")}</Select.Option>}
                   <Select.Option value="USER">{t("modal.userRole")}</Select.Option>

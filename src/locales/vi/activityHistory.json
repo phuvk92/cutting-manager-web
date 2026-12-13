@@ -1,7 +1,7 @@
 {
   "title": "Lịch sử hoạt động",
-  "subtitleAdmin": "Giám sát toàn bộ hoạt động API V2, lịch sử cắt, hoạt động SVG và phiên đăng nhập toàn hệ thống (UTC+7)",
-  "subtitleDealer": "Giám sát lịch sử cắt và hoạt động của các người dùng thuộc đại lý của bạn (UTC+7)",
+  "subtitleAdmin": "Giám sát toàn bộ hoạt động API V2, lịch sử cắt và phiên đăng nhập toàn hệ thống (UTC+7)",
+  "subtitleDealer": "Giám sát lịch sử cắt, đăng nhập và thiết bị của các người dùng thuộc đại lý của bạn (UTC+7)",
   "dealerScopeBadge": "Phạm vi đại lý: {{name}}",
   "globalScopeBadge": "Phạm vi: Toàn hệ thống",
   "noData": "Chưa có dữ liệu",
@@ -9,22 +9,19 @@
   "tabs": {
     "overview": "Tổng quan",
     "all": "Tất cả hoạt động",
-    "svg": "Hoạt động SVG",
     "transactions": "Lịch sử cắt",
-    "logins": "Đăng nhập & Thiết bị",
-    "logo": "Logo đại lý"
+    "logins": "Đăng nhập & Thiết bị"
   },
   "blockers": {
     "title": "Phạm vi dữ liệu API V2 hiện có từ Backend",
-    "adminNote": "Đã tích hợp dữ liệu thực từ Audit Log V2 (/api/admin/audit/v2), Lịch sử cắt V2 (/api/v2/cut-history), Sổ cái quỹ lượt cắt (/api/admin/cut-quota/ledger), Share Activity (/api/admin/shares/activity-history), User Saved Files V2 (/api/admin/v2/user-files), Users & Devices. Nhật ký mở mẫu kho thiết kế (OPEN_FILE chỉ có ở V1 /api/audit-logs) và biểu đồ chuỗi thời gian chưa có API V2 từ Backend nên hiển thị 'Chưa có dữ liệu'.",
-    "dealerNote": "Tuân thủ bảo mật Multi-Tenant & API V2: Đại lý xem được Tổng quan đại lý, Lịch sử cắt V2 thuộc phạm vi đại lý (/api/v2/cut-history), Bản lưu SVG V2 (/api/agent/v2/user-files), Đăng nhập & Thiết bị (/api/v2/sessions, /api/users, /api/devices) và Lịch sử Logo đại lý. Nhật ký mở mẫu kho thiết kế chưa có API V2 nên hiển thị 'Chưa có dữ liệu'."
+    "adminNote": "Đã tích hợp dữ liệu thực từ Audit Log V2 (/api/admin/audit/v2), Lịch sử cắt V2 (/api/v2/cut-history), Sổ cái quỹ lượt cắt (/api/admin/cut-quota/ledger), Users & Devices và Keycloak Sessions V2.",
+    "dealerNote": "Tuân thủ bảo mật Multi-Tenant & API V2: Đại lý xem được Tổng quan đại lý, Lịch sử cắt V2 thuộc phạm vi đại lý (/api/v2/cut-history), Đăng nhập & Thiết bị (/api/v2/sessions, /api/users, /api/devices)."
   },
   "cards": {
     "totalUsers": "Tổng số User",
     "activeDevicesNow": "Thiết bị hoạt động (15p)",
     "totalDealers": "Tổng số đại lý",
     "activeDealers": "Đại lý đang hoạt động",
-    "v2SavedFiles": "Bản SVG V2 đã lưu",
     "apiV2Requests": "Lượt gọi API V2",
     "totalCutJobs": "Tổng lệnh cắt",
     "cutQuotaConsumed": "Lượt cắt đã tiêu thụ",
@@ -32,11 +29,8 @@
     "cutQuotaRefunded": "Tổng lượt cắt đã hoàn",
     "cutSuccess": "Lệnh cắt thành công",
     "cutFailed": "Lệnh cắt thất bại",
-    "svgOpenEvents": "Lượt mở file SVG",
     "registeredDevices": "Thiết bị đã đăng ký",
     "staleDevices": "Thiết bị > 30 ngày không thấy",
-    "shareViews": "Lượt preview chia sẻ SVG",
-    "shareDownloads": "Lượt tải chia sẻ SVG",
     "cutQuotaRemaining": "Lượt cắt còn lại"
   },
   "filters": {
@@ -51,7 +45,7 @@
       "lastMonth": "Tháng trước",
       "custom": "Tùy chỉnh"
     },
-    "searchPlaceholder": "Tìm username, file SVG, request ID, endpoint, thiết bị...",
+    "searchPlaceholder": "Tìm username, request ID, endpoint, thiết bị...",
     "dealerPlaceholder": "Tất cả đại lý",
     "userPlaceholder": "Lọc theo username",
     "methodPlaceholder": "HTTP Method",
@@ -67,7 +61,6 @@
       "REFUND": "Hoàn lượt (REFUND)",
       "ADJUST": "Điều chỉnh (ADJUST)"
     },
-    "shareActionPlaceholder": "Loại truy cập SVG",
     "apply": "Áp dụng bộ lọc",
     "reset": "Xóa bộ lọc",
     "refresh": "Làm mới",
@@ -93,7 +86,6 @@
     "title": "Chi tiết bản ghi hoạt động",
     "secActivity": "Thông tin hoạt động",
     "secUser": "Thông tin người dùng",
-    "secSvg": "Thông tin SVG",
     "secCredit": "Thông tin lượt cắt",
     "secDevice": "Thông tin thiết bị & Mạng",
     "secError": "Thông tin lỗi",
@@ -104,7 +96,6 @@
     "tabInfo": "Thông tin tài khoản",
     "tabActivity": "Lịch sử hoạt động",
     "lastLogin": "Đăng nhập gần nhất",
-    "savedFilesV2": "Bản SVG V2 đã lưu",
     "devicesCount": "Thiết bị đã đăng ký",
     "cutConsumed": "Lượt cắt tiêu thụ (từ sổ cái)",
     "openFullHistory": "Mở trang lịch sử đầy đủ"

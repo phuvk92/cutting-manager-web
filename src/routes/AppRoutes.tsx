@@ -53,6 +53,8 @@ export const AppRoutes: React.FC = () => {
             <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'AGENT']} />}>
               <Route path="/users" element={<UsersPage />} />
               <Route path="/activity-history" element={<Navigate to="/activity-history/overview" replace />} />
+              <Route path="/activity-history/svg" element={<Navigate to="/activity-history/overview" replace />} />
+              <Route path="/activity-history/logo" element={<Navigate to="/activity-history/overview" replace />} />
               <Route path="/activity-history/:tab" element={<ActivityHistoryPage />} />
             </Route>
 

@@ -4,9 +4,7 @@ import { Space, Tabs } from 'antd'
 import {
   DashboardOutlined,
   DesktopOutlined,
-  FileImageOutlined,
   HistoryOutlined,
-  PictureOutlined,
   ScissorOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
@@ -20,13 +18,11 @@ import {
 } from '@/features/activityHistory/ActivityPermissionGuard'
 import { ActivityOverview } from '@/features/activityHistory/ActivityOverview'
 import { ActivityHistoryTable } from '@/features/activityHistory/ActivityHistoryTable'
-import { SvgAccessHistoryTable } from '@/features/activityHistory/SvgAccessHistoryTable'
 import { CutHistoryPanel } from '@/features/activityHistory/CutHistoryPanel'
 import { LoginDeviceActivityTable } from '@/features/activityHistory/LoginDeviceActivityTable'
-import { DealerLogoHistoryTable } from '@/features/activityHistory/DealerLogoHistoryTable'
 import { UserActivityDrawer } from '@/features/activityHistory/UserActivityPanel'
 
-const VALID_TABS: ActivityTabKey[] = ['overview', 'all', 'svg', 'transactions', 'logins', 'logo']
+const VALID_TABS: ActivityTabKey[] = ['overview', 'all', 'transactions', 'logins']
 
 export const ActivityHistoryPage: React.FC = () => {
   const { t } = useTranslation('activityHistory')
@@ -49,10 +45,14 @@ export const ActivityHistoryPage: React.FC = () => {
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
 
   useEffect(() => {
+    if (tab && !VALID_TABS.includes(tab as ActivityTabKey)) {
+      navigate('/activity-history/overview', { replace: true })
+      return
+    }
     if (scope && !isTabAllowedForRole(activeTab, scope.role)) {
       navigate('/activity-history/overview', { replace: true })
     }
-  }, [scope, activeTab, navigate])
+  }, [tab, scope, activeTab, navigate])
 
   const handleOpenUserDrawer = async (username: string, userId?: number | null) => {
     if (!scope) return
@@ -141,26 +141,6 @@ export const ActivityHistoryPage: React.FC = () => {
         ]
       : []),
     {
-      key: 'svg',
-      label: (
-        <Space size={6}>
-          <FileImageOutlined />
-          <span>{t('tabs.svg')}</span>
-        </Space>
-      ),
-      children: scope ? (
-        <SvgAccessHistoryTable
-          scope={scope}
-          initialUsername={initialUsername}
-          initialUserId={initialUserId}
-          initialDealerId={initialDealerId}
-          hideDealerFilter={!isAdmin}
-          onSelectUsername={handleOpenUserDrawer}
-          onSelectDealer={handleSelectDealer}
-        />
-      ) : null,
-    },
-    {
       key: 'transactions',
       label: (
         <Space size={6}>
@@ -199,22 +179,6 @@ export const ActivityHistoryPage: React.FC = () => {
         />
       ) : null,
     },
-    {
-      key: 'logo',
-      label: (
-        <Space size={6}>
-          <PictureOutlined />
-          <span>{t('tabs.logo')}</span>
-        </Space>
-      ),
-      children: scope ? (
-        <DealerLogoHistoryTable
-          scope={scope}
-          initialDealerId={initialDealerId}
-          hideDealerFilter={!isAdmin}
-        />
-      ) : null,
-    },
   ]
 
   return (
@@ -241,7 +205,7 @@ export const ActivityHistoryPage: React.FC = () => {
           onClose={() => setUserDrawerOpen(false)}
           onOpenFullHistory={u => {
             setUserDrawerOpen(false)
-            const targetTab = isAdmin ? 'all' : 'svg'
+            const targetTab = isAdmin ? 'all' : 'transactions'
             navigate(`/activity-history/${targetTab}?username=${encodeURIComponent(u.username)}&userId=${u.id}`)
           }}
         />

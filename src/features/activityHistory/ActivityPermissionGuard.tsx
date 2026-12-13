@@ -21,11 +21,11 @@ export function useActivityScope(): ActivityScope | null {
 
 export function isTabAllowedForRole(tab: ActivityTabKey, role?: string): boolean {
   if (role === 'ADMIN') {
-    return ['overview', 'all', 'svg', 'transactions', 'logins', 'logo'].includes(tab)
+    return ['overview', 'all', 'transactions', 'logins'].includes(tab)
   }
   if (role === 'AGENT') {
-    // Tabs backed by tenant-isolated Backend APIs (V2 cut history, V2 saved files, users/devices, dealer logo history, overview)
-    return ['overview', 'svg', 'transactions', 'logins', 'logo'].includes(tab)
+    // Only tabs backed by tenant-isolated Backend APIs (overview, V2 cut history, logins & devices)
+    return ['overview', 'transactions', 'logins'].includes(tab)
   }
   return false
 }

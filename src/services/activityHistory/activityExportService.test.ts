@@ -48,8 +48,8 @@ describe('activityExportService', () => {
       activityExportService.exportCutQuotaLedgerCsv(agentScope, [])
     ).toThrow(/FORBIDDEN_ROLE/)
 
-    expect(() =>
-      activityExportService.exportShareActivityCsv(userScope, [])
-    ).toThrow(/FORBIDDEN_ROLE/)
+    await expect(
+      activityExportService.exportCutHistoryV2ServerCsv(userScope, {})
+    ).rejects.toThrow(/FORBIDDEN_ROLE/)
   })
 })

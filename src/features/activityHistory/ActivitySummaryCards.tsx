@@ -5,7 +5,6 @@ import {
   CheckCircleOutlined,
   CloseCircleOutlined,
   DesktopOutlined,
-  FileTextOutlined,
   InfoCircleOutlined,
   RollbackOutlined,
   ScissorOutlined,
@@ -81,14 +80,6 @@ export const ActivitySummaryCards: React.FC<ActivitySummaryCardsProps> = ({
       value: data?.deviceStats?.registered,
       accentColor: '#2563EB',
       icon: <DesktopOutlined />,
-    },
-    {
-      key: 'v2SavedFiles',
-      label: t('cards.v2SavedFiles'),
-      value: data?.v2SavedFilesCount,
-      accentColor: '#2563EB',
-      icon: <FileTextOutlined />,
-      tooltip: 'Số bản thiết kế SVG V2 đã lưu trong phạm vi truy cập & bộ lọc thời gian',
     },
   ]
 
@@ -167,20 +158,6 @@ export const ActivitySummaryCards: React.FC<ActivitySummaryCardsProps> = ({
         accentColor: '#16A34A',
         icon: <CheckCircleOutlined />,
         tooltip: 'Tổng số lượt cắt khả dụng còn lại trên các đại lý (DealerCutQuota)',
-      },
-      {
-        key: 'shareViews',
-        label: t('cards.shareViews'),
-        value: data?.shareStats?.totalPreviews,
-        accentColor: '#2563EB',
-        icon: <FileTextOutlined />,
-      },
-      {
-        key: 'shareDownloads',
-        label: t('cards.shareDownloads'),
-        value: data?.shareStats?.totalDownloads,
-        accentColor: '#2563EB',
-        icon: <FileTextOutlined />,
       }
     )
   } else {
@@ -192,14 +169,6 @@ export const ActivitySummaryCards: React.FC<ActivitySummaryCardsProps> = ({
         accentColor: '#7C3AED',
         icon: <ScissorOutlined />,
         tooltip: 'Tổng số lệnh cắt thuộc phạm vi đại lý qua API V2',
-      },
-      {
-        key: 'svgOpenEvents',
-        label: t('cards.svgOpenEvents'),
-        value: null,
-        accentColor: '#475569',
-        icon: <FileTextOutlined />,
-        tooltip: t('missingApiTooltip'),
       }
     )
   }
@@ -209,7 +178,7 @@ export const ActivitySummaryCards: React.FC<ActivitySummaryCardsProps> = ({
       {cards.map(card => {
         const isMissing = card.value === null || card.value === undefined
         return (
-          <Col key={card.key} xs={24} sm={12} md={8} lg={6}>
+          <Col key={card.key} xs={24} sm={12} md={8} lg={isAdmin ? 6 : 8}>
             <Card
               size="small"
               style={{

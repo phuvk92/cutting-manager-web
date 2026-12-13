@@ -249,3 +249,47 @@ describe('Username Schema Validation', () => {
     expect(editSchemaWithUsername.safeParse('invalid@user').success).toBe(false)
   })
 })
+
+import { getCreateUserSchema } from './userFormSchemas'
+
+describe('Admin Create User Dealer Validation', () => {
+  const dummyT = (_k: string, opts?: any) => opts?.defaultValue || _k
+  const basePayload = {
+    username: 'tho_moi_01',
+    email: 'thomoi@pcut.vn',
+    fullName: 'Thợ Mới',
+    phone: '0901234567',
+    password: 'Password123!',
+    enabled: true,
+    allocatedDays: 360,
+    expirationDate: null,
+    partCategoryIds: [],
+  }
+
+  it('requires dealerId when Admin creates a USER account', () => {
+    const schema = getCreateUserSchema(dummyT, { isAdmin: true })
+    const missingNull = schema.safeParse({ ...basePayload, role: 'USER', dealerId: null })
+    expect(missingNull.success).toBe(false)
+    if (!missingNull.success) {
+      expect(missingNull.error.issues[0].path).toEqual(['dealerId'])
+      expect(missingNull.error.issues[0].message).toBe('Vui lòng chọn Đại lý & Chi nhánh trực thuộc.')
+    }
+
+    const missingUndef = schema.safeParse({ ...basePayload, role: 'USER' })
+    expect(missingUndef.success).toBe(false)
+
+    const validUser = schema.safeParse({ ...basePayload, role: 'USER', dealerId: 4 })
+    expect(validUser.success).toBe(true)
+  })
+
+  it('requires dealerId when Admin creates an AGENT account', () => {
+    const schema = getCreateUserSchema(dummyT, { isAdmin: true })
+    expect(schema.safeParse({ ...basePayload, role: 'AGENT', dealerId: null }).success).toBe(false)
+    expect(schema.safeParse({ ...basePayload, role: 'AGENT', dealerId: 4 }).success).toBe(true)
+  })
+
+  it('does not require dealerId when Admin creates an ADMIN account', () => {
+    const schema = getCreateUserSchema(dummyT, { isAdmin: true })
+    expect(schema.safeParse({ ...basePayload, role: 'ADMIN', dealerId: null }).success).toBe(true)
+  })
+})

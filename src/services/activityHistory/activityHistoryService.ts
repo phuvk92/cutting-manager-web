@@ -4,8 +4,6 @@ import {
   ActivityFilterState,
   ActivityOverviewData,
   ActivityScope,
-  AdminShareActivity,
-  AdminShareStats,
   AuditLogV2Record,
   AuditLogV2Stats,
   CutHistoryStatsV2,
@@ -22,11 +20,10 @@ import {
   SessionStatus,
   SystemDevice,
   User,
-  UserSavedFile,
   UserSessionDetailV2,
 } from '@/types/activityHistory'
 import { AuditLogV2Filter, AuditLogV2PageResponse } from '@/types/auditV2'
-import { Dealer, DealerLogoEvent, DealerPackageResponse } from '@/types/dealer'
+import { Dealer, DealerPackageResponse } from '@/types/dealer'
 import { UserDevice, UserStats } from '@/types/user'
 import {
   buildScopeKey,
@@ -231,96 +228,6 @@ export const activityHistoryService = {
       { signal }
     )
     return res.data
-  },
-
-  /**
-   * Admin Share Activity History (ADMIN ONLY).
-   */
-  async getShareActivityHistory(
-    scope: ActivityScope,
-    params: {
-      shareId?: string
-      fileId?: number
-      action?: string
-      result?: string
-      keyword?: string
-      from?: string
-      to?: string
-      page?: number
-      size?: number
-      sort?: string
-    },
-    signal?: AbortSignal
-  ): Promise<PageResponse<AdminShareActivity>> {
-    assertAdmin(scope, 'getShareActivityHistory')
-    const query = cleanParams({ ...params })
-    const res = await axiosClient.get<PageResponse<AdminShareActivity>>(
-      API_ENDPOINTS.ADMIN_SHARE_ACTIVITY_HISTORY,
-      { params: query, signal }
-    )
-    return res.data
-  },
-
-  async getShareStatistics(
-    scope: ActivityScope,
-    signal?: AbortSignal
-  ): Promise<AdminShareStats> {
-    assertAdmin(scope, 'getShareStatistics')
-    const res = await axiosClient.get<AdminShareStats>(API_ENDPOINTS.ADMIN_SHARE_STATISTICS, {
-      signal,
-    })
-    return res.data
-  },
-
-  /**
-   * V2 Saved User SVG Files:
-   * - ADMIN -> /api/admin/v2/user-files (optional dealerId, userId)
-   * - AGENT -> /api/agent/v2/user-files (backend enforces own dealerId, never pass another dealerId)
-   */
-  async getUserFilesV2(
-    scope: ActivityScope,
-    params: {
-      keyword?: string
-      dealerId?: number
-      userId?: number
-      createdFrom?: string
-      createdTo?: string
-      status?: string
-      page?: number
-      size?: number
-      sort?: string
-    },
-    signal?: AbortSignal
-  ): Promise<PageResponse<UserSavedFile>> {
-    assertAdminOrAgent(scope, 'getUserFilesV2')
-    const isAdmin = scope.role === 'ADMIN'
-    const endpoint = isAdmin ? API_ENDPOINTS.ADMIN_USER_FILES : API_ENDPOINTS.AGENT_USER_FILES
-    const safeParams = {
-      ...params,
-      // Tenant isolation defense-in-depth: never send dealerId from Dealer Portal
-      dealerId: isAdmin ? params.dealerId : undefined,
-    }
-    const res = await axiosClient.get<PageResponse<UserSavedFile>>(endpoint, {
-      params: cleanParams(safeParams),
-      signal,
-    })
-    return res.data
-  },
-
-  /**
-   * Safe SVG Preview Blob URL for ADMIN V2 User Files (returns object URL, never rendered via innerHTML).
-   */
-  async getAdminUserFilePreviewBlobUrl(
-    scope: ActivityScope,
-    fileId: number,
-    signal?: AbortSignal
-  ): Promise<string> {
-    assertAdmin(scope, 'getAdminUserFilePreviewBlobUrl')
-    const res = await axiosClient.get(API_ENDPOINTS.ADMIN_USER_FILE_PREVIEW(fileId), {
-      responseType: 'blob',
-      signal,
-    })
-    return URL.createObjectURL(res.data)
   },
 
   /**
@@ -537,8 +444,6 @@ export const activityHistoryService = {
         deviceStats,
         auditV2Stats,
         cutQuotaStats,
-        shareStats,
-        v2FilesPage,
         sessionSummary,
         cutHistoryStats,
       ] = await Promise.all([
@@ -622,23 +527,6 @@ export const activityHistoryService = {
           .then(r => r.data)
           .catch(() => null),
         axiosClient
-          .get<AdminShareStats>(API_ENDPOINTS.ADMIN_SHARE_STATISTICS, { signal })
-          .then(r => r.data)
-          .catch(() => null),
-        axiosClient
-          .get<PageResponse<UserSavedFile>>(API_ENDPOINTS.ADMIN_USER_FILES, {
-            params: cleanParams({
-              dealerId: effectiveDealerId,
-              createdFrom: filter.from,
-              createdTo: filter.to,
-              page: 0,
-              size: 1,
-            }),
-            signal,
-          })
-          .then(r => r.data)
-          .catch(() => null),
-        axiosClient
           .get<SessionSummaryV2>(API_ENDPOINTS.SESSIONS_SUMMARY, {
             params: effectiveDealerId !== undefined ? { dealerId: effectiveDealerId } : undefined,
             signal,
@@ -664,10 +552,7 @@ export const activityHistoryService = {
         sessionSummary,
         auditV2Stats,
         cutQuotaStats,
-        shareStats,
-        v2SavedFilesCount: v2FilesPage ? v2FilesPage.totalElements : null,
         totalCutJobs: cutHistoryStats ? cutHistoryStats.totalJobs : null,
-        totalSvgOpens: null, // Missing Backend V2 endpoint for catalog SVG open events
         partialErrors,
       }
 
@@ -678,7 +563,7 @@ export const activityHistoryService = {
     }
 
     // DEALER (AGENT) — Strictly own-dealer isolated endpoints only, ZERO admin endpoints, ZERO V1 endpoints
-    const [userStats, deviceStats, myPackage, v2FilesPage, sessionSummary, cutHistoryStats] = await Promise.all([
+    const [userStats, deviceStats, myPackage, sessionSummary, cutHistoryStats] = await Promise.all([
       axiosClient
         .get<UserStats>(API_ENDPOINTS.USER_STATS, { signal })
         .then(r => r.data)
@@ -689,18 +574,6 @@ export const activityHistoryService = {
         .catch(() => null),
       axiosClient
         .get<DealerPackageResponse>(API_ENDPOINTS.DEALER_MY_PACKAGE, { signal })
-        .then(r => r.data)
-        .catch(() => null),
-      axiosClient
-        .get<PageResponse<UserSavedFile>>(API_ENDPOINTS.AGENT_USER_FILES, {
-          params: cleanParams({
-            createdFrom: filter.from,
-            createdTo: filter.to,
-            page: 0,
-            size: 1,
-          }),
-          signal,
-        })
         .then(r => r.data)
         .catch(() => null),
       axiosClient
@@ -728,10 +601,7 @@ export const activityHistoryService = {
       sessionSummary,
       auditV2Stats: null, // BLOCKER: No Dealer Audit V2 API on Backend
       cutQuotaStats: null, // BLOCKER: No Dealer Cut Quota Ledger V2 API on Backend
-      shareStats: null, // BLOCKER: Admin-only
-      v2SavedFilesCount: v2FilesPage ? v2FilesPage.totalElements : null,
       totalCutJobs: cutHistoryStats ? cutHistoryStats.totalJobs : null,
-      totalSvgOpens: null, // BLOCKER: No Dealer SVG Access Log V2 API on Backend
       partialErrors,
     }
 
@@ -739,41 +609,5 @@ export const activityHistoryService = {
       setCachedValue(scopeKey, cacheKey, result)
     }
     return result
-  },
-
-  async getDealerLogoHistory(
-    scope: ActivityScope,
-    params: { dealerId?: number; action?: string; page?: number; size?: number },
-    signal?: AbortSignal
-  ): Promise<PageResponse<DealerLogoEvent>> {
-    assertAdminOrAgent(scope, 'getDealerLogoHistory')
-    if (scope.role === 'ADMIN') {
-      const { data } = await axiosClient.get<PageResponse<DealerLogoEvent>>(
-        API_ENDPOINTS.DEALER_LOGO_HISTORY,
-        {
-          params: cleanParams({
-            dealerId: params.dealerId,
-            action: params.action,
-            page: params.page ?? 0,
-            size: params.size ?? 20,
-          }),
-          signal,
-        }
-      )
-      return data
-    }
-
-    const { data } = await axiosClient.get<PageResponse<DealerLogoEvent>>(
-      API_ENDPOINTS.DEALER_ME_LOGO_HISTORY,
-      {
-        params: cleanParams({
-          action: params.action,
-          page: params.page ?? 0,
-          size: params.size ?? 20,
-        }),
-        signal,
-      }
-    )
-    return data
   },
 }

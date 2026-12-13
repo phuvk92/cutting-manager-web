@@ -3,9 +3,7 @@ import { Alert, Button, Card, Col, Row, Space, Tabs, message } from 'antd'
 import {
   DesktopOutlined,
   DownloadOutlined,
-  FileImageOutlined,
   HistoryOutlined,
-  PictureOutlined,
   ScissorOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
@@ -21,9 +19,7 @@ import { activityExportService } from '@/services/activityHistory/activityExport
 import { extractErrorMessage } from '@/utils/error'
 import { ActivityHistoryTable } from './ActivityHistoryTable'
 import { CutHistoryPanel } from './CutHistoryPanel'
-import { SvgAccessHistoryTable } from './SvgAccessHistoryTable'
 import { LoginDeviceActivityTable } from './LoginDeviceActivityTable'
-import { DealerLogoHistoryTable } from './DealerLogoHistoryTable'
 
 interface DealerActivityPanelProps {
   scope: ActivityScope
@@ -111,22 +107,6 @@ export const DealerActivityPanel: React.FC<DealerActivityPanelProps> = ({
       ),
     },
     {
-      key: 'svg',
-      label: (
-        <Space size={6}>
-          <FileImageOutlined />
-          <span>{t('tabs.svg')}</span>
-        </Space>
-      ),
-      children: (
-        <SvgAccessHistoryTable
-          scope={scope}
-          initialDealerId={dealer.id}
-          hideDealerFilter
-        />
-      ),
-    },
-    {
       key: 'logins',
       label: (
         <Space size={6}>
@@ -136,22 +116,6 @@ export const DealerActivityPanel: React.FC<DealerActivityPanelProps> = ({
       ),
       children: (
         <LoginDeviceActivityTable
-          scope={scope}
-          initialDealerId={dealer.id}
-          hideDealerFilter
-        />
-      ),
-    },
-    {
-      key: 'logo',
-      label: (
-        <Space size={6}>
-          <PictureOutlined />
-          <span>{t('tabs.logo')}</span>
-        </Space>
-      ),
-      children: (
-        <DealerLogoHistoryTable
           scope={scope}
           initialDealerId={dealer.id}
           hideDealerFilter
@@ -188,10 +152,10 @@ export const DealerActivityPanel: React.FC<DealerActivityPanelProps> = ({
         </Col>
         <Col xs={12} sm={6}>
           <Card size="small" style={{ background: '#F8FAFC', borderColor: '#E5E7EB' }}>
-            <div style={{ fontSize: 12, color: '#475569' }}>Bản SVG V2 đã lưu</div>
-            <div style={{ fontSize: 18, fontWeight: 700, color: '#2563EB', fontFamily: "'IBM Plex Mono', monospace" }}>
-              {overview?.v2SavedFilesCount !== null && overview?.v2SavedFilesCount !== undefined
-                ? overview.v2SavedFilesCount.toLocaleString('vi-VN')
+            <div style={{ fontSize: 12, color: '#475569' }}>{t('cards.totalCutJobs')}</div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: '#7C3AED', fontFamily: "'IBM Plex Mono', monospace" }}>
+              {overview?.totalCutJobs !== null && overview?.totalCutJobs !== undefined
+                ? overview.totalCutJobs.toLocaleString('vi-VN')
                 : t('noData')}
             </div>
           </Card>

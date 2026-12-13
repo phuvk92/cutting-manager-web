@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from 'react'
-import { Alert, Descriptions, Drawer, Spin, Tag, Typography } from 'antd'
+import React from 'react'
+import { Descriptions, Drawer, Tag, Typography } from 'antd'
 import { LockOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { ActivityDrawerItem, ActivityScope } from '@/types/activityHistory'
-import { activityHistoryService } from '@/services/activityHistory/activityHistoryService'
 import { formatLastLoginVietnam, formatVietnamDateTime } from '@/utils/activityTime'
 import {
   ClientTypeTag,
@@ -12,7 +11,6 @@ import {
   SessionEventTag,
   SessionStatusTag,
 } from '@/components/common/SessionStatusTags'
-import { formatBytes } from '@/utils/formatters'
 
 const { Text } = Typography
 
@@ -30,48 +28,6 @@ export const ActivityDetailDrawer: React.FC<ActivityDetailDrawerProps> = ({
   onClose,
 }) => {
   const { t } = useTranslation('activityHistory')
-  const [svgBlobUrl, setSvgBlobUrl] = useState<string | null>(null)
-  const [loadingPreview, setLoadingPreview] = useState(false)
-  const [previewError, setPreviewError] = useState<string | null>(null)
-
-  const userFileV2Id = item?.kind === 'USER_FILE_V2' ? item.data.id : null
-  const canLoadV2Preview = scope.role === 'ADMIN' && userFileV2Id !== null && open
-
-  useEffect(() => {
-    if (!canLoadV2Preview || userFileV2Id === null) {
-      setSvgBlobUrl(null)
-      setPreviewError(null)
-      return
-    }
-    const controller = new AbortController()
-    let objectUrl: string | null = null
-    setLoadingPreview(true)
-    setPreviewError(null)
-
-    activityHistoryService
-      .getAdminUserFilePreviewBlobUrl(scope, userFileV2Id, controller.signal)
-      .then(url => {
-        objectUrl = url
-        setSvgBlobUrl(url)
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setPreviewError('Không thể tải preview SVG')
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoadingPreview(false)
-        }
-      })
-
-    return () => {
-      controller.abort()
-      if (objectUrl) {
-        URL.revokeObjectURL(objectUrl)
-      }
-    }
-  }, [canLoadV2Preview, userFileV2Id, scope])
 
   const renderContent = () => {
     if (!item) return null
@@ -206,91 +162,6 @@ export const ActivityDetailDrawer: React.FC<ActivityDetailDrawerProps> = ({
             <Descriptions.Item label="IP Address">{r.ipAddress || 'Không có dữ liệu'}</Descriptions.Item>
             <Descriptions.Item label="Correlation / Request ID">{r.requestId || '—'}</Descriptions.Item>
           </Descriptions>
-        </div>
-      )
-    }
-
-    if (item.kind === 'SHARE_ACTIVITY') {
-      const r = item.data
-      return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <Descriptions title={t('drawer.secActivity')} bordered size="small" column={1}>
-            <Descriptions.Item label="Activity ID">#{r.id}</Descriptions.Item>
-            <Descriptions.Item label="Hoạt động">{r.actionDisplay || r.action}</Descriptions.Item>
-            <Descriptions.Item label="Thời gian (UTC+7)">{formatVietnamDateTime(r.timestamp)}</Descriptions.Item>
-            <Descriptions.Item label="Trạng thái">
-              <Tag color={r.result === 'SUCCESS' ? 'green' : 'red'}>{r.result}</Tag>
-            </Descriptions.Item>
-          </Descriptions>
-          <Descriptions title={t('drawer.secUser')} bordered size="small" column={1}>
-            <Descriptions.Item label="Username">{r.actorUsername || 'Không có dữ liệu'}</Descriptions.Item>
-            <Descriptions.Item label="Vai trò">{r.actorRole || 'Không có dữ liệu'}</Descriptions.Item>
-            <Descriptions.Item label="Đại lý">{r.dealerName || 'Không có dữ liệu'}</Descriptions.Item>
-          </Descriptions>
-          <Descriptions title={t('drawer.secSvg')} bordered size="small" column={1}>
-            <Descriptions.Item label="Tên file SVG">{r.fileName || 'Không có dữ liệu'}</Descriptions.Item>
-            <Descriptions.Item label="File ID">{r.fileId ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="Share ID">{r.shareId}</Descriptions.Item>
-          </Descriptions>
-          <Descriptions title={t('drawer.secDevice')} bordered size="small" column={1}>
-            <Descriptions.Item label="IP Address">{r.clientIp || 'Không có dữ liệu'}</Descriptions.Item>
-            <Descriptions.Item label="Request ID">{r.requestId || '—'}</Descriptions.Item>
-          </Descriptions>
-        </div>
-      )
-    }
-
-    if (item.kind === 'USER_FILE_V2') {
-      const r = item.data
-      return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <Descriptions title={t('drawer.secSvg')} bordered size="small" column={1}>
-            <Descriptions.Item label="File ID">#{r.id}</Descriptions.Item>
-            <Descriptions.Item label="Tên file SVG">{r.fileName}</Descriptions.Item>
-            <Descriptions.Item label="Tên file gốc">{r.originalFileName || '—'}</Descriptions.Item>
-            <Descriptions.Item label="Danh mục">{r.category?.name || 'Không có dữ liệu'}</Descriptions.Item>
-            <Descriptions.Item label="Dung lượng">{formatBytes(r.fileSize)}</Descriptions.Item>
-            <Descriptions.Item label="Trạng thái">
-              <Tag color={r.status === 'ACTIVE' ? 'green' : 'default'}>{r.status}</Tag>
-            </Descriptions.Item>
-            <Descriptions.Item label="Thời gian tạo (UTC+7)">{formatVietnamDateTime(r.createdAt)}</Descriptions.Item>
-          </Descriptions>
-
-          <Descriptions title={t('drawer.secUser')} bordered size="small" column={1}>
-            <Descriptions.Item label="Username">{r.createdBy?.username || 'Không có dữ liệu'}</Descriptions.Item>
-            <Descriptions.Item label="User ID">{r.createdBy?.id ?? '—'}</Descriptions.Item>
-            {scope.role === 'ADMIN' && (
-              <Descriptions.Item label="Đại lý">{r.dealer?.name || 'Không có dữ liệu'}</Descriptions.Item>
-            )}
-          </Descriptions>
-
-          {scope.role === 'ADMIN' && (
-            <div style={{ border: '1px solid #E5E7EB', borderRadius: 8, padding: 12, background: '#F8FAFC' }}>
-              <div style={{ fontWeight: 600, marginBottom: 8, color: '#111827', fontSize: 13 }}>
-                Xem trước SVG an toàn (Blob Image)
-              </div>
-              {loadingPreview ? (
-                <div style={{ textAlign: 'center', padding: 24 }}>
-                  <Spin />
-                </div>
-              ) : previewError ? (
-                <Alert type="warning" message={previewError} showIcon />
-              ) : svgBlobUrl ? (
-                <img
-                  src={svgBlobUrl}
-                  alt={r.fileName}
-                  style={{
-                    width: '100%',
-                    maxHeight: 260,
-                    objectFit: 'contain',
-                    background: '#FFFFFF',
-                    border: '1px solid #E5E7EB',
-                    borderRadius: 6,
-                  }}
-                />
-              ) : null}
-            </div>
-          )}
         </div>
       )
     }

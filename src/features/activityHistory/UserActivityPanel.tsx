@@ -4,7 +4,6 @@ import type { ColumnsType } from 'antd/es/table'
 import {
   DesktopOutlined,
   ExportOutlined,
-  FileImageOutlined,
   HistoryOutlined,
   LoginOutlined,
   ScissorOutlined,
@@ -29,7 +28,6 @@ import {
   SessionEventTag,
   SessionStatusTag,
 } from '@/components/common/SessionStatusTags'
-import { SvgAccessHistoryTable } from './SvgAccessHistoryTable'
 import { ActivityHistoryTable } from './ActivityHistoryTable'
 import { CutHistoryPanel } from './CutHistoryPanel'
 
@@ -51,7 +49,6 @@ export const UserActivityPanel: React.FC<UserActivityPanelProps> = ({
   const [sessionDetail, setSessionDetail] = useState<UserSessionDetailV2 | null>(null)
   const [devices, setDevices] = useState<UserDevice[]>([])
   const [loginEvents, setLoginEvents] = useState<LoginSessionEvent[]>([])
-  const [savedFilesTotal, setSavedFilesTotal] = useState<number | null>(null)
   const [cutJobsTotal, setCutJobsTotal] = useState<number | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -82,10 +79,6 @@ export const UserActivityPanel: React.FC<UserActivityPanelProps> = ({
         .getLoginSessionHistory(scope, { userId: user.id, page: 0, size: 20 }, controller.signal)
         .then(p => setLoginEvents(p.content || []))
         .catch(() => setLoginEvents([])),
-      activityHistoryService
-        .getUserFilesV2(scope, { userId: user.id, page: 0, size: 1 }, controller.signal)
-        .then(p => setSavedFilesTotal(p.totalElements ?? 0))
-        .catch(() => setSavedFilesTotal(null)),
       activityHistoryService
         .getCutHistoryStatsV2(scope, { userId: user.id }, controller.signal)
         .then(s => setCutJobsTotal(s.totalJobs ?? 0))
@@ -301,24 +294,6 @@ export const UserActivityPanel: React.FC<UserActivityPanelProps> = ({
       ),
     },
     {
-      key: 'svg',
-      label: (
-        <Space size={6}>
-          <FileImageOutlined />
-          <span>Bản lưu SVG V2</span>
-        </Space>
-      ),
-      children: (
-        <SvgAccessHistoryTable
-          scope={scope}
-          initialUserId={detailUser.id}
-          initialUsername={detailUser.username}
-          hideFilters
-          hideDealerFilter
-        />
-      ),
-    },
-    {
       key: 'cutHistory',
       label: (
         <Space size={6}>
@@ -376,7 +351,7 @@ export const UserActivityPanel: React.FC<UserActivityPanelProps> = ({
       )}
 
       <Row gutter={[10, 10]}>
-        <Col xs={12} sm={6}>
+        <Col xs={24} sm={8}>
           <Card size="small" style={{ background: '#F8FAFC', borderColor: '#E5E7EB' }}>
             <div style={{ fontSize: 12, color: '#475569' }}>{t('userDetail.lastLogin')}</div>
             <div style={{ fontSize: 13.5, fontWeight: 600, color: '#111827', marginTop: 4 }}>
@@ -384,7 +359,7 @@ export const UserActivityPanel: React.FC<UserActivityPanelProps> = ({
             </div>
           </Card>
         </Col>
-        <Col xs={12} sm={6}>
+        <Col xs={24} sm={8}>
           <Card size="small" style={{ background: '#F8FAFC', borderColor: '#E5E7EB' }}>
             <div style={{ fontSize: 12, color: '#475569' }}>Trạng thái realtime</div>
             <div style={{ marginTop: 4, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
@@ -393,15 +368,7 @@ export const UserActivityPanel: React.FC<UserActivityPanelProps> = ({
             </div>
           </Card>
         </Col>
-        <Col xs={12} sm={6}>
-          <Card size="small" style={{ background: '#F8FAFC', borderColor: '#E5E7EB' }}>
-            <div style={{ fontSize: 12, color: '#475569' }}>{t('userDetail.savedFilesV2')}</div>
-            <div style={{ fontSize: 18, fontWeight: 700, color: '#2563EB', marginTop: 2, fontFamily: "'IBM Plex Mono', monospace" }}>
-              {savedFilesTotal !== null ? savedFilesTotal.toLocaleString('vi-VN') : t('noData')}
-            </div>
-          </Card>
-        </Col>
-        <Col xs={12} sm={6}>
+        <Col xs={24} sm={8}>
           <Card size="small" style={{ background: '#F8FAFC', borderColor: '#E5E7EB' }}>
             <div style={{ fontSize: 12, color: '#475569' }}>Lịch sử cắt</div>
             <div style={{ fontSize: 18, fontWeight: 700, color: '#7C3AED', marginTop: 2, fontFamily: "'IBM Plex Mono', monospace" }}>

@@ -39,7 +39,6 @@ export interface ActivityFiltersProps {
   showMethodFilter?: boolean
   showStatusFilter?: boolean
   showTxTypeFilter?: boolean
-  showShareActionFilter?: boolean
   showExport?: boolean
   onApply: (next: ActivityFilterState) => void
   onReset: () => void
@@ -56,7 +55,6 @@ export const ActivityFilters: React.FC<ActivityFiltersProps> = ({
   showMethodFilter = false,
   showStatusFilter = false,
   showTxTypeFilter = false,
-  showShareActionFilter = false,
   showExport = true,
   onApply,
   onReset,
@@ -235,25 +233,6 @@ export const ActivityFilters: React.FC<ActivityFiltersProps> = ({
                 { value: 'CONSUME', label: t('filters.txTypes.CONSUME') },
                 { value: 'REFUND', label: t('filters.txTypes.REFUND') },
                 { value: 'ADJUST', label: t('filters.txTypes.ADJUST') },
-              ]}
-            />
-          </Col>
-        )}
-
-        {showShareActionFilter && (
-          <Col xs={12} sm={8} md={5} lg={4}>
-            <Select
-              allowClear
-              placeholder={t('filters.shareActionPlaceholder')}
-              style={{ width: '100%' }}
-              value={draft.shareAction}
-              onChange={val => setDraft(prev => ({ ...prev, shareAction: val }))}
-              options={[
-                { value: 'PREVIEW', label: 'Preview SVG' },
-                { value: 'DOWNLOAD', label: 'Download SVG' },
-                { value: 'CREATE', label: 'Tạo chia sẻ' },
-                { value: 'VERIFY', label: 'Xác thực chia sẻ' },
-                { value: 'REVOKE', label: 'Thu hồi chia sẻ' },
               ]}
             />
           </Col>

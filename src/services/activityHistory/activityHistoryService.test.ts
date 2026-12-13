@@ -58,27 +58,9 @@ describe('activityHistoryService & tenant isolation', () => {
       await expect(activityHistoryService.getAuditV2Stats(scope, {})).rejects.toThrow(/FORBIDDEN_ROLE/)
       await expect(activityHistoryService.getCutQuotaLedger(scope, {})).rejects.toThrow(/FORBIDDEN_ROLE/)
       await expect(activityHistoryService.getCutQuotaStats(scope)).rejects.toThrow(/FORBIDDEN_ROLE/)
-      await expect(activityHistoryService.getShareActivityHistory(scope, {})).rejects.toThrow(/FORBIDDEN_ROLE/)
       await expect(activityHistoryService.getDealersForFilter(scope)).rejects.toThrow(/FORBIDDEN_ROLE/)
     }
     expect(getSpy).not.toHaveBeenCalled()
-  })
-
-  it('routes AGENT getUserFilesV2 to /agent/v2/user-files and strips cross-dealer dealerId', async () => {
-    const getSpy = vi.spyOn(axiosClient, 'get').mockResolvedValue({
-      data: { content: [], totalElements: 0, totalPages: 0, page: 0, size: 20 },
-    } as never)
-
-    await activityHistoryService.getUserFilesV2(agentScope, { dealerId: 999, page: 0, size: 20 })
-    expect(getSpy).toHaveBeenCalledTimes(1)
-    const [url, config] = getSpy.mock.calls[0]
-    expect(url).toBe('/agent/v2/user-files')
-    expect((config as { params?: Record<string, unknown> })?.params?.dealerId).toBeUndefined()
-
-    await activityHistoryService.getUserFilesV2(adminScope, { dealerId: 12, page: 0, size: 20 })
-    const [adminUrl, adminConfig] = getSpy.mock.calls[1]
-    expect(adminUrl).toBe('/admin/v2/user-files')
-    expect((adminConfig as { params?: Record<string, unknown> })?.params?.dealerId).toBe(12)
   })
 
   it('clears cache and bumps sessionEpoch on tenant/session transition', () => {
@@ -121,24 +103,6 @@ describe('activityHistoryService & tenant isolation', () => {
 
     await activityHistoryService.getUserSessionDetail(agentScope, 20)
     expect(getSpy).toHaveBeenCalledWith('/v2/sessions/users/20', expect.any(Object))
-  })
-
-  it('routes getDealerLogoHistory per role and strips cross-dealer dealerId for AGENT', async () => {
-    const getSpy = vi.spyOn(axiosClient, 'get').mockResolvedValue({
-      data: { content: [], totalElements: 0, totalPages: 0, page: 0, size: 20 },
-    } as never)
-
-    await activityHistoryService.getDealerLogoHistory(agentScope, { dealerId: 777, action: 'DEALER_LOGO_UPDATED', page: 0, size: 15 })
-    expect(getSpy).toHaveBeenCalledWith('/v2/dealers/me/logo/history', expect.objectContaining({
-      params: expect.not.objectContaining({ dealerId: 777 }),
-    }))
-
-    await activityHistoryService.getDealerLogoHistory(adminScope, { dealerId: 12, page: 0, size: 15 })
-    expect(getSpy).toHaveBeenCalledWith('/v2/dealers/logo-history', expect.objectContaining({
-      params: expect.objectContaining({ dealerId: 12 }),
-    }))
-
-    await expect(activityHistoryService.getDealerLogoHistory(userScope, {})).rejects.toThrow(/FORBIDDEN_ROLE/)
   })
 
   it('routes getCutHistoryV2 & getCutHistoryStatsV2 to /v2/cut-history and strips dealerId for AGENT', async () => {

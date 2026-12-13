@@ -1,7 +1,7 @@
 {
   "title": "Activity History",
-  "subtitleAdmin": "Monitor all API V2 activity, cut history, SVG activity, and user login sessions across the system (UTC+7)",
-  "subtitleDealer": "Monitor cut history and user activity within your authorized dealer scope (UTC+7)",
+  "subtitleAdmin": "Monitor all API V2 activity, cut history, and user login sessions across the system (UTC+7)",
+  "subtitleDealer": "Monitor cut history, logins, and devices within your authorized dealer scope (UTC+7)",
   "dealerScopeBadge": "Dealer Scope: {{name}}",
   "globalScopeBadge": "Scope: Global System",
   "noData": "No data yet",
@@ -9,22 +9,19 @@
   "tabs": {
     "overview": "Overview",
     "all": "All Activities",
-    "svg": "SVG Activity",
     "transactions": "Cut History",
-    "logins": "Logins & Devices",
-    "logo": "Dealer Logos"
+    "logins": "Logins & Devices"
   },
   "blockers": {
     "title": "Available Backend API V2 Coverage",
-    "adminNote": "Backed by live Audit Log V2 (/api/admin/audit/v2), Cut History V2 (/api/v2/cut-history), Cut Quota Ledger (/api/admin/cut-quota/ledger), Share Activity (/api/admin/shares/activity-history), User Saved Files V2 (/api/admin/v2/user-files), Users & Devices. Catalog SVG Open Events (V1 /api/audit-logs only) and time-series chart endpoints do not yet exist in API V2 and show 'No data'.",
-    "dealerNote": "Enforcing Multi-Tenant Security & V2-only policy: Dealers can view Dealer Overview, Cut History V2 (/api/v2/cut-history), V2 Saved SVG Files (/api/agent/v2/user-files), Logins & Devices (/api/v2/sessions, /api/users, /api/devices), and Dealer Logo History. Catalog SVG Open Logs do not yet exist in API V2 and show 'No data'."
+    "adminNote": "Backed by live Audit Log V2 (/api/admin/audit/v2), Cut History V2 (/api/v2/cut-history), Cut Quota Ledger (/api/admin/cut-quota/ledger), Users & Devices, and Keycloak Sessions V2.",
+    "dealerNote": "Enforcing Multi-Tenant Security & V2-only policy: Dealers can view Dealer Overview, Cut History V2 (/api/v2/cut-history), and Logins & Devices (/api/v2/sessions, /api/users, /api/devices)."
   },
   "cards": {
     "totalUsers": "Total Users",
     "activeDevicesNow": "Active Devices (15m)",
     "totalDealers": "Total Dealers",
     "activeDealers": "Active Dealers",
-    "v2SavedFiles": "V2 Saved SVG Files",
     "apiV2Requests": "API V2 Requests",
     "totalCutJobs": "Total Cut Jobs",
     "cutQuotaConsumed": "Cuts Consumed",
@@ -32,11 +29,8 @@
     "cutQuotaRefunded": "Total Cuts Refunded",
     "cutSuccess": "Successful Cuts",
     "cutFailed": "Failed Cuts",
-    "svgOpenEvents": "SVG Open Events",
     "registeredDevices": "Registered Devices",
     "staleDevices": "Stale Devices (>30d)",
-    "shareViews": "SVG Share Previews",
-    "shareDownloads": "SVG Share Downloads",
     "cutQuotaRemaining": "Remaining Cuts"
   },
   "filters": {
@@ -51,7 +45,7 @@
       "lastMonth": "Last Month",
       "custom": "Custom Range"
     },
-    "searchPlaceholder": "Search username, SVG file, request ID, endpoint, device...",
+    "searchPlaceholder": "Search username, request ID, endpoint, device...",
     "dealerPlaceholder": "All Dealers",
     "userPlaceholder": "Filter by username",
     "methodPlaceholder": "HTTP Method",
@@ -67,7 +61,6 @@
       "REFUND": "Refund (REFUND)",
       "ADJUST": "Adjust (ADJUST)"
     },
-    "shareActionPlaceholder": "SVG Access Type",
     "apply": "Apply Filters",
     "reset": "Clear Filters",
     "refresh": "Refresh",
@@ -93,7 +86,6 @@
     "title": "Activity Record Details",
     "secActivity": "Activity Info",
     "secUser": "User Info",
-    "secSvg": "SVG Info",
     "secCredit": "Credit / Quota Info",
     "secDevice": "Device & Network Info",
     "secError": "Error Info",
@@ -104,7 +96,6 @@
     "tabInfo": "Account Info",
     "tabActivity": "Activity History",
     "lastLogin": "Last Login",
-    "savedFilesV2": "V2 Saved SVGs",
     "devicesCount": "Registered Devices",
     "cutConsumed": "Cuts Consumed (Ledger)",
     "openFullHistory": "Open Full Activity History"

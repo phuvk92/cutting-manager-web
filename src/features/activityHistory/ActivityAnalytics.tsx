@@ -42,18 +42,17 @@ export const ActivityAnalytics: React.FC<ActivityAnalyticsProps> = ({
 
   const auditStats = data?.auditV2Stats
   const cutStats = data?.cutQuotaStats
-  const shareStats = data?.shareStats
 
   return (
     <Row gutter={[12, 12]}>
-      {isAdmin && (auditStats || cutStats || shareStats) && (
+      {isAdmin && (auditStats || cutStats) && (
         <Col xs={24} lg={12}>
           <Card
             size="small"
             title={
               <span style={{ color: '#111827', fontWeight: 600 }}>
                 <CheckCircleOutlined style={{ color: '#16A34A', marginRight: 6 }} />
-                Tổng hợp Quota lượt cắt, Chia sẻ SVG & API V2
+                Tổng hợp Quota lượt cắt & API V2
               </span>
             }
             style={{ background: '#FFFFFF', borderColor: '#E5E7EB', borderRadius: 8, height: '100%' }}
@@ -104,25 +103,6 @@ export const ActivityAnalytics: React.FC<ActivityAnalyticsProps> = ({
                   </span>
                   <span>
                     Đại lý có quota: <strong style={{ color: '#111827' }}>{cutStats.totalDealersWithQuota.toLocaleString('vi-VN')}</strong>
-                  </span>
-                </div>
-              )}
-              {shareStats && (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, fontSize: 12.5, color: '#475569' }}>
-                  <span>
-                    Tổng chia sẻ: <strong style={{ color: '#111827' }}>{shareStats.totalShares.toLocaleString('vi-VN')}</strong>
-                  </span>
-                  <span>
-                    Đang hiệu lực: <strong style={{ color: '#16A34A' }}>{shareStats.activeShares.toLocaleString('vi-VN')}</strong>
-                  </span>
-                  <span>
-                    Đã thu hồi: <strong style={{ color: '#DC2626' }}>{shareStats.revokedShares.toLocaleString('vi-VN')}</strong>
-                  </span>
-                  <span>
-                    Preview chia sẻ: <strong style={{ color: '#111827' }}>{shareStats.totalPreviews.toLocaleString('vi-VN')}</strong>
-                  </span>
-                  <span>
-                    Download chia sẻ: <strong style={{ color: '#111827' }}>{shareStats.totalDownloads.toLocaleString('vi-VN')}</strong>
                   </span>
                 </div>
               )}

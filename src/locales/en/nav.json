@@ -22,11 +22,9 @@
     "shareManagement": "Share Management",
     "activityOverview": "Overview",
     "activityAll": "All Activities",
-    "activitySvg": "SVG Activity",
     "activityTransactions": "Cut History",
     "activityLogins": "Logins & Devices",
-    "dealerSettings": "Dealer Settings",
-    "activityLogo": "Dealer Logos"
+    "dealerSettings": "Dealer Settings"
   },
   "serverStatus": {
     "title": "Server",

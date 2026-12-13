@@ -2,10 +2,8 @@ import { axiosClient } from '@/services/api/axiosClient'
 import { API_ENDPOINTS } from '@/constants/api'
 import {
   ActivityScope,
-  AdminShareActivity,
   CutQuotaLedgerRecord,
   SystemDevice,
-  UserSavedFile,
 } from '@/types/activityHistory'
 import { AuditLogV2Filter } from '@/types/auditV2'
 import { formatVietnamDateTime } from '@/utils/activityTime'
@@ -117,80 +115,6 @@ export const activityExportService = {
       r.notes ?? '',
     ])
     triggerCsvDownload(`pcut-credit-ledger-${Date.now()}.csv`, buildCsvContent(headers, rows))
-  },
-
-  exportShareActivityCsv(scope: ActivityScope, records: AdminShareActivity[]): void {
-    if (scope.role !== 'ADMIN') {
-      throw new Error('FORBIDDEN_ROLE: Share Activity export is restricted to ADMIN')
-    }
-    const headers = [
-      'ID',
-      'Thời gian (UTC+7)',
-      'Share ID',
-      'Loại chia sẻ',
-      'File ID',
-      'Tên file SVG',
-      'Hành động',
-      'Username',
-      'Vai trò',
-      'Đại lý',
-      'Client nguồn',
-      'Client nhận',
-      'Kết quả',
-      'HTTP Status',
-      'IP',
-      'Request ID',
-    ]
-    const rows = records.map(r => [
-      r.id,
-      formatVietnamDateTime(r.timestamp),
-      r.shareId,
-      r.shareType,
-      r.fileId ?? '',
-      r.fileName ?? '',
-      r.action,
-      r.actorUsername ?? '',
-      r.actorRole ?? '',
-      r.dealerName ?? '',
-      r.clientSource ?? '',
-      r.clientRecipient ?? '',
-      r.result,
-      r.httpStatus ?? '',
-      r.clientIp ?? '',
-      r.requestId ?? '',
-    ])
-    triggerCsvDownload(`pcut-svg-share-activity-${Date.now()}.csv`, buildCsvContent(headers, rows))
-  },
-
-  exportUserFilesV2Csv(scope: ActivityScope, records: UserSavedFile[]): void {
-    if (scope.role !== 'ADMIN' && scope.role !== 'AGENT') {
-      throw new Error('FORBIDDEN_ROLE')
-    }
-    const isAdmin = scope.role === 'ADMIN'
-    const headers = [
-      'File ID',
-      'Thời gian tạo (UTC+7)',
-      'Cập nhật gần nhất (UTC+7)',
-      'Tên file SVG',
-      'Tên gốc',
-      'Danh mục',
-      'Người tạo',
-      ...(isAdmin ? ['Đại lý'] : []),
-      'Trạng thái',
-    ]
-    const rows = records.map(r => [
-      r.id,
-      formatVietnamDateTime(r.createdAt),
-      r.updatedAt ? formatVietnamDateTime(r.updatedAt) : '',
-      r.fileName,
-      r.originalFileName ?? '',
-      r.category?.name ?? '',
-      r.createdBy?.username ?? '',
-      ...(isAdmin ? [r.dealer?.name ?? ''] : []),
-      r.status,
-    ])
-    const prefix = isAdmin ? 'pcut-v2-files' : `pcut-dealer-${scope.dealerId ?? 'own'}-v2-files`
-    triggerCsvDownload(`${prefix}-${Date.now()}.csv`, buildCsvContent(headers, rows))
   },
 
   async exportLoginHistoryServerCsv(
