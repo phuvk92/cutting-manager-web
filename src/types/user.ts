@@ -17,6 +17,10 @@ export interface User {
   maxDevices?: number | null
   /** Số máy tối đa đang áp dụng */
   effectiveMaxDevices?: number
+  /** Số thiết bị ACTIVE hiện tại của tài khoản */
+  activeDeviceCount?: number | null
+  /** Đơn vị đo mặc định (mm, cm, inch) */
+  defaultUnit?: string | null
   /** Số ngày đã phân bổ từ quỹ đại lý (quy ước 30 ngày/tháng, 360 ngày/năm) */
   allocatedDays?: number
   /** Ngày hết hạn tài khoản (yyyy-MM-dd) — null = không hết hạn */
@@ -139,4 +143,5 @@ export interface UpdateProfileRequest {
   fullName?: string
   phone?: string
   avatar?: string
+  defaultUnit?: string
 }

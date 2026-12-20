@@ -58,6 +58,18 @@ export const API_ENDPOINTS = {
   SESSIONS_LOGIN_HISTORY: '/v2/sessions/login-history',
   SESSIONS_LOGIN_HISTORY_EXPORT: '/v2/sessions/login-history/export',
   SESSIONS_USER_DETAIL: (userId: number | string) => `/v2/sessions/users/${userId}`,
+  SESSIONS_ME: '/v2/sessions/me',
+  SESSIONS_ME_DEVICE_REVOKE: (deviceId: number | string) => `/v2/sessions/me/devices/${deviceId}`,
+
+  // Dealer Portal V2 (AGENT tenant-isolated)
+  DEALER_PORTAL_OVERVIEW: '/v2/dealer-portal/overview',
+  DEALER_PORTAL_REPORTS: '/v2/dealer-portal/reports',
+  DEALER_PORTAL_PLAN: '/v2/dealer-portal/plan',
+
+  // Dealer Branding V2 (AGENT self-service)
+  DEALER_ME_BRANDING: '/v2/dealers/me/branding',
+  DEALER_ME_BRANDING_ASSET: (slot: 'login-bg' | 'watermark' | 'app-icon') =>
+    `/v2/dealers/me/branding/assets/${slot}`,
 
 
   // Cut Quota & Credit Ledger (ADMIN only — non-V1)

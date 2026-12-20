@@ -2,9 +2,21 @@ import React from 'react'
 import { Outlet } from 'react-router-dom'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { AppSidebar } from '@/components/layout/AppSidebar'
+import { DealerPortalLayout } from '@/layouts/DealerPortalLayout'
 import { useSessionHeartbeat } from '@/hooks/useSessionHeartbeat'
+import { useAuthStore } from '@/stores/authStore'
 
 export const MainLayout: React.FC = () => {
+  const { user } = useAuthStore()
+
+  if (user?.role === 'AGENT') {
+    return <DealerPortalLayout />
+  }
+
+  return <AdminMainLayout />
+}
+
+const AdminMainLayout: React.FC = () => {
   useSessionHeartbeat()
   return (
     <div

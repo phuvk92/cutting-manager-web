@@ -5,8 +5,18 @@ import { UserList } from '@/features/users/UserList'
 import { useNavigate } from 'react-router-dom'
 import { UserStats } from '@/types/user'
 import { userService } from '@/services/users/userService'
+import { useAuthStore } from '@/stores/authStore'
+import { DealerWorkersPage } from '@/pages/dealer/DealerWorkersPage'
 
 export const UsersPage: React.FC = () => {
+  const { user } = useAuthStore()
+  if (user?.role === 'AGENT') {
+    return <DealerWorkersPage />
+  }
+  return <AdminUsersPage />
+}
+
+const AdminUsersPage: React.FC = () => {
   const navigate = useNavigate()
   const { t } = useTranslation(['users'])
   const [stats, setStats] = useState<UserStats>({

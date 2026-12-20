@@ -249,3 +249,187 @@ html, body {
     display: none !important;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   DEALER PORTAL REDESIGN TOKENS & LAYOUT (Agent Portal)
+   Matches Dealer Portal.dc.html
+   ══════════════════════════════════════════════════════════════════ */
+.pcut-dealer-layout {
+  background-color: #F4F3F0;
+  color: #1B1B19;
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+}
+
+.pcut-dealer-layout ::selection {
+  background: #DDD2FA !important;
+  color: #1B1B19 !important;
+}
+
+.pcut-dealer-layout a {
+  color: #6C3BD6;
+  text-decoration: none;
+}
+
+.pcut-dealer-layout a:hover {
+  color: #55299F;
+}
+
+.pcut-dp-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 16px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: 500 12.5px 'IBM Plex Sans', sans-serif;
+  color: #1B1B19;
+  text-align: left;
+  transition: background-color 0.12s ease;
+}
+
+.pcut-dp-nav-btn:hover {
+  background: #F1F0EC !important;
+}
+
+.pcut-dp-nav-btn-active {
+  background: #F1EDFC !important;
+  border-left: 3px solid #7C3AED !important;
+}
+
+.pcut-dp-nav-btn-active:hover {
+  background: #F1EDFC !important;
+}
+
+.pcut-dp-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 5px;
+  background: #7C3AED;
+  color: #FFFFFF;
+  cursor: pointer;
+  font: 500 11.5px 'IBM Plex Sans', sans-serif;
+  transition: background-color 0.12s ease, opacity 0.12s ease;
+}
+
+.pcut-dp-btn-primary:hover:not(:disabled) {
+  background: #6A2FD1;
+}
+
+.pcut-dp-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pcut-dp-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 1px solid #D8D7D2;
+  border-radius: 5px;
+  background: #FFFFFF;
+  color: #35342F;
+  cursor: pointer;
+  font: 500 11.5px 'IBM Plex Sans', sans-serif;
+  transition: background-color 0.12s ease;
+}
+
+.pcut-dp-btn-secondary:hover:not(:disabled) {
+  background: #F1F0EC;
+}
+
+.pcut-dp-btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pcut-dp-row:hover {
+  background: #F6F4FD;
+}
+
+.pcut-dp-kpi-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pcut-dp-kpi-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pcut-dp-split-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.pcut-dp-split-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 20px;
+  align-items: start;
+}
+
+.pcut-dp-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pcut-dp-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pcut-dp-brand-top {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1120px) {
+  .pcut-dp-split-side {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .pcut-dp-kpi-3,
+  .pcut-dp-split-main,
+  .pcut-dp-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .pcut-dp-kpi-2,
+  .pcut-dp-grid-2,
+  .pcut-dp-brand-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .pcut-dealer-topbar,
+  .pcut-dealer-sidebar,
+  .pcut-dp-no-print {
+    display: none !important;
+  }
+  .pcut-dealer-layout,
+  .pcut-dealer-main {
+    height: auto !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+  }
+}
