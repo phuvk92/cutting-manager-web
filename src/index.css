@@ -354,6 +354,12 @@ html, body {
   background: #F6F4FD;
 }
 
+.pcut-dp-kpi-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
 .pcut-dp-kpi-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -402,6 +408,9 @@ html, body {
   .pcut-dp-split-side {
     grid-template-columns: 1fr;
   }
+  .pcut-dp-kpi-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 900px) {
@@ -413,6 +422,7 @@ html, body {
 }
 
 @media (max-width: 680px) {
+  .pcut-dp-kpi-4,
   .pcut-dp-kpi-2,
   .pcut-dp-grid-2,
   .pcut-dp-brand-top {

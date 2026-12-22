@@ -15,11 +15,10 @@ import dayjs from 'dayjs'
 import { DealerSubHeader } from '@/components/dealerPortal/DealerSubHeader'
 import { DealerNotLinkedNotice } from '@/components/dealerPortal/DealerNotLinkedNotice'
 import { userService } from '@/services/users/userService'
-import { dealerService } from '@/services/dealers/dealerService'
-import { deviceService } from '@/services/devices/deviceService'
+import { dealerPortalService } from '@/services/dealers/dealerPortalService'
 import { User } from '@/types/user'
 import { SystemDevice } from '@/types/device'
-import { DealerPackageResponse } from '@/types/dealer'
+import { DealerWorkerStatusFilter, DealerWorkerSummaryV2 } from '@/types/dealerPortal'
 import { useAuthStore } from '@/stores/authStore'
 import { extractApiError } from '@/utils/error'
 import { UserModal } from '@/features/users/UserModal'
@@ -50,16 +49,17 @@ export const DealerWorkersPage: React.FC = () => {
   const { user: currentUser } = useAuthStore()
 
   const [users, setUsers] = useState<User[]>([])
+  const [summary, setSummary] = useState<DealerWorkerSummaryV2 | null>(null)
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(0)
   const [size] = useState(20)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [pkg, setPkg] = useState<DealerPackageResponse | null>(null)
+  const [notLinkedError, setNotLinkedError] = useState<string | null>(null)
 
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'EXPIRED' | 'LOCKED'>('ALL')
+  const [statusFilter, setStatusFilter] = useState<DealerWorkerStatusFilter>('ALL')
 
   const [userModalOpen, setUserModalOpen] = useState(false)
   const [editingUser, setEditingUser] = useState<User | null>(null)
@@ -72,67 +72,67 @@ export const DealerWorkersPage: React.FC = () => {
   const [devicesLoading, setDevicesLoading] = useState(false)
   const [revokingDeviceId, setRevokingDeviceId] = useState<number | null>(null)
 
-  const notLinked = !currentUser?.dealerId
+  const notLinked = !currentUser?.dealerId || Boolean(notLinkedError)
 
-  const loadData = useCallback(async () => {
-    if (notLinked) {
+  const loadData = useCallback(async (signal?: AbortSignal) => {
+    if (!currentUser?.dealerId) {
       setLoading(false)
       return
     }
     setLoading(true)
     setError(null)
+    setNotLinkedError(null)
     try {
-      const enabledParam =
-        statusFilter === 'LOCKED' ? false : statusFilter === 'ACTIVE' ? true : undefined
-      const expirationParam =
-        statusFilter === 'EXPIRED' ? 'EXPIRED' : statusFilter === 'ACTIVE' ? 'VALID' : undefined
-
-      const [usersRes, pkgRes] = await Promise.all([
-        userService.getUsers({
+      const res = await dealerPortalService.getWorkers(
+        {
           search: search || undefined,
-          enabled: enabledParam,
-          expirationStatus: expirationParam,
+          status: statusFilter,
           page,
           size,
           sortBy: 'createdAt',
           sortDirection: 'DESC',
-        }),
-        dealerService.getMyPackage(),
-      ])
-      setUsers(usersRes.content || [])
-      setTotal(usersRes.totalElements || 0)
-      setPkg(pkgRes)
+        },
+        signal
+      )
+      setSummary(res.summary)
+      setUsers(res.workers?.content || [])
+      setTotal(res.workers?.totalElements || 0)
     } catch (err) {
       if (axios.isCancel(err)) return
       const apiErr = extractApiError(err, 'Không thể tải danh sách thợ của xưởng')
-      setError(apiErr.message)
+      if (apiErr.code === 'DEALER_NOT_LINKED') {
+        setNotLinkedError(apiErr.message)
+      } else {
+        setError(apiErr.message)
+      }
     } finally {
       setLoading(false)
     }
-  }, [notLinked, search, statusFilter, page, size])
+  }, [currentUser?.dealerId, search, statusFilter, page, size])
 
   useEffect(() => {
-    loadData()
+    const controller = new AbortController()
+    loadData(controller.signal)
+    return () => controller.abort()
   }, [loadData])
 
   const loadActiveSessions = useCallback(async () => {
-    if (notLinked) return
+    if (!currentUser?.dealerId) return
     setDevicesLoading(true)
     try {
-      const res = await deviceService.getDevices({
+      const res = await dealerPortalService.getWorkshopDevices({
         status: 'ACTIVE',
         page: 0,
         size: 100,
-        sortBy: 'lastSeenAt',
-        sortDir: 'desc',
       })
       setActiveDevices(res.content || [])
     } catch (err) {
+      if (axios.isCancel(err)) return
       message.error(extractApiError(err, 'Không thể tải danh sách phiên & thiết bị').message)
     } finally {
       setDevicesLoading(false)
     }
-  }, [notLinked])
+  }, [currentUser?.dealerId])
 
   const handleOpenSessionDrawer = () => {
     setSessionDrawerOpen(true)
@@ -174,8 +174,15 @@ export const DealerWorkersPage: React.FC = () => {
     }
   }
 
-  const usedSeats = pkg?.createdAccounts ?? 0
-  const maxSeats = pkg?.maxAccounts ?? 0
+  const usedSeats = summary?.usedSeats ?? 0
+  const maxSeats = summary?.maxSeats ?? 0
+  const totalWorkersCount = summary?.totalWorkers ?? 0
+  const hasActiveFilter = Boolean(search) || statusFilter !== 'ALL'
+
+  const handleSelectStatusFilter = (nextStatus: DealerWorkerStatusFilter) => {
+    setStatusFilter(nextStatus)
+    setPage(0)
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
@@ -186,9 +193,124 @@ export const DealerWorkersPage: React.FC = () => {
 
       <div style={{ flex: 1, padding: '20px 24px 32px' }}>
         {notLinked ? (
-          <DealerNotLinkedNotice />
+          <DealerNotLinkedNotice message={notLinkedError} />
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {/* Summary Cards (chỉ tính tài khoản USER thuộc đại lý) */}
+            <div className="pcut-dp-kpi-4">
+              <button
+                type="button"
+                onClick={() => handleSelectStatusFilter('ALL')}
+                style={{
+                  textAlign: 'left',
+                  padding: '12px 14px',
+                  background: '#FBFBFA',
+                  border: statusFilter === 'ALL' ? '1px solid #6C3BD6' : '1px solid #E4E3DE',
+                  borderRadius: 6,
+                  cursor: 'pointer',
+                }}
+              >
+                <div style={{ font: "400 11.5px 'IBM Plex Sans', sans-serif", color: '#6E6D68' }}>
+                  Tổng số thợ
+                </div>
+                <div style={{ marginTop: 6, font: "500 22px 'IBM Plex Mono', monospace", color: '#1B1B19' }}>
+                  {summary ? totalWorkersCount.toLocaleString('vi-VN') : '—'}
+                </div>
+                <div style={{ marginTop: 3, font: "400 11px 'IBM Plex Sans', sans-serif", color: '#8A8983' }}>
+                  Đang dùng{' '}
+                  <span style={{ fontFamily: "'IBM Plex Mono', monospace", color: '#35342F' }}>
+                    {summary ? `${usedSeats} / ${maxSeats}` : '...'}
+                  </span>{' '}
+                  ghế license
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSelectStatusFilter('ACTIVE')}
+                style={{
+                  textAlign: 'left',
+                  padding: '12px 14px',
+                  background: '#FBFBFA',
+                  border: statusFilter === 'ACTIVE' ? '1px solid #2E7D5B' : '1px solid #E4E3DE',
+                  borderRadius: 6,
+                  cursor: 'pointer',
+                }}
+              >
+                <div style={{ font: "400 11.5px 'IBM Plex Sans', sans-serif", color: '#6E6D68' }}>
+                  Thợ đang hoạt động
+                </div>
+                <div style={{ marginTop: 6, font: "500 22px 'IBM Plex Mono', monospace", color: '#2E7D5B' }}>
+                  {summary ? summary.activeWorkers.toLocaleString('vi-VN') : '—'}
+                </div>
+                <div style={{ marginTop: 3, font: "400 11px 'IBM Plex Sans', sans-serif", color: '#8A8983' }}>
+                  Tài khoản hợp lệ & đang mở
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSelectStatusFilter('EXPIRING_SOON')}
+                style={{
+                  textAlign: 'left',
+                  padding: '12px 14px',
+                  background: '#FBFBFA',
+                  border: statusFilter === 'EXPIRING_SOON' ? '1px solid #8A5A12' : '1px solid #E4E3DE',
+                  borderRadius: 6,
+                  cursor: 'pointer',
+                }}
+              >
+                <div style={{ font: "400 11.5px 'IBM Plex Sans', sans-serif", color: '#6E6D68' }}>
+                  Sắp hết hạn
+                </div>
+                <div
+                  style={{
+                    marginTop: 6,
+                    font: "500 22px 'IBM Plex Mono', monospace",
+                    color: (summary?.expiringSoonWorkers ?? 0) > 0 ? '#8A5A12' : '#1B1B19',
+                  }}
+                >
+                  {summary ? summary.expiringSoonWorkers.toLocaleString('vi-VN') : '—'}
+                </div>
+                <div style={{ marginTop: 3, font: "400 11px 'IBM Plex Sans', sans-serif", color: '#8A8983' }}>
+                  Hết hạn trong 7 ngày tới
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSelectStatusFilter('EXPIRED')}
+                style={{
+                  textAlign: 'left',
+                  padding: '12px 14px',
+                  background: '#FBFBFA',
+                  border: statusFilter === 'EXPIRED' ? '1px solid #A93823' : '1px solid #E4E3DE',
+                  borderRadius: 6,
+                  cursor: 'pointer',
+                }}
+              >
+                <div style={{ font: "400 11.5px 'IBM Plex Sans', sans-serif", color: '#6E6D68' }}>
+                  Hết hạn / Đã khoá
+                </div>
+                <div
+                  style={{
+                    marginTop: 6,
+                    font: "500 22px 'IBM Plex Mono', monospace",
+                    color: (summary?.expiredWorkers ?? 0) > 0 ? '#A93823' : '#1B1B19',
+                  }}
+                >
+                  {summary ? summary.expiredWorkers.toLocaleString('vi-VN') : '—'}
+                </div>
+                <div style={{ marginTop: 3, font: "400 11px 'IBM Plex Sans', sans-serif", color: '#8A8983' }}>
+                  Đã khoá:{' '}
+                  <span style={{ fontFamily: "'IBM Plex Mono', monospace", color: '#35342F' }}>
+                    {summary ? summary.lockedWorkers.toLocaleString('vi-VN') : '—'}
+                  </span>{' '}
+                  tài khoản
+                </div>
+              </button>
+            </div>
+
             {/* Top Bar */}
             <div
               style={{
@@ -199,11 +321,11 @@ export const DealerWorkersPage: React.FC = () => {
               }}
             >
               <span style={{ font: "400 11.5px 'IBM Plex Sans', sans-serif", color: '#6E6D68' }}>
-                Đang dùng{' '}
+                Hiển thị{' '}
                 <span style={{ fontFamily: "'IBM Plex Mono', monospace", color: '#1B1B19', fontWeight: 500 }}>
-                  {pkg ? `${usedSeats} / ${maxSeats}` : '...'}
+                  {total.toLocaleString('vi-VN')}
                 </span>{' '}
-                ghế license
+                tài khoản thợ
               </span>
 
               <Input
@@ -234,10 +356,11 @@ export const DealerWorkersPage: React.FC = () => {
                   setStatusFilter(v)
                   setPage(0)
                 }}
-                style={{ width: 140 }}
+                style={{ width: 150 }}
                 options={[
                   { value: 'ALL', label: 'Tất cả trạng thái' },
                   { value: 'ACTIVE', label: 'Hoạt động' },
+                  { value: 'EXPIRING_SOON', label: 'Sắp hết hạn' },
                   { value: 'EXPIRED', label: 'Hết hạn' },
                   { value: 'LOCKED', label: 'Đã khoá' },
                 ]}
@@ -247,7 +370,7 @@ export const DealerWorkersPage: React.FC = () => {
                 <button
                   type="button"
                   className="pcut-dp-btn-secondary"
-                  onClick={loadData}
+                  onClick={() => loadData()}
                   disabled={loading}
                 >
                   <ReloadOutlined spin={loading} />
@@ -290,7 +413,7 @@ export const DealerWorkersPage: React.FC = () => {
                 }}
               >
                 <span>{error}</span>
-                <Button size="small" onClick={loadData}>
+                <Button size="small" onClick={() => loadData()}>
                   Thử lại
                 </Button>
               </div>
@@ -334,12 +457,27 @@ export const DealerWorkersPage: React.FC = () => {
                     </div>
                   ) : users.length === 0 ? (
                     <div style={{ padding: '28px 16px', textAlign: 'center' }}>
-                      <Empty description="Chưa có tài khoản thợ nào phù hợp" />
+                      {!hasActiveFilter || totalWorkersCount === 0 ? (
+                        <Empty description="Xưởng chưa có thợ nào." />
+                      ) : (
+                        <Empty description="Không tìm thấy thợ phù hợp với bộ lọc.">
+                          <Button
+                            size="small"
+                            onClick={() => {
+                              setSearchInput('')
+                              setSearch('')
+                              setStatusFilter('ALL')
+                              setPage(0)
+                            }}
+                          >
+                            Xoá bộ lọc
+                          </Button>
+                        </Empty>
+                      )}
                     </div>
                   ) : (
                     users.map(u => {
                       const pill = getStatusPill(u)
-                      const isSelfAgent = u.role === 'AGENT' || u.id === currentUser?.id
                       const maxDev = u.effectiveMaxDevices ?? u.maxDevices ?? 1
                       const actDev = u.activeDeviceCount
                       const deviceLabel = actDev !== null && actDev !== undefined ? `${actDev}/${maxDev}` : `0/${maxDev}`
@@ -403,7 +541,7 @@ export const DealerWorkersPage: React.FC = () => {
                           </span>
 
                           <span style={{ color: '#6E6D68' }}>
-                            {u.role === 'AGENT' ? 'Quản lý đại lý' : 'Thợ cắt'}
+                            Thợ cắt
                           </span>
 
                           <span style={{ textAlign: 'right' }}>
@@ -461,52 +599,48 @@ export const DealerWorkersPage: React.FC = () => {
                                 onClick={() => setDevicesTarget(u)}
                               />
                             </Tooltip>
-                            {!isSelfAgent && (
-                              <>
-                                <Tooltip title="Chỉnh sửa & Gia hạn">
-                                  <Button
-                                    size="small"
-                                    type="text"
-                                    icon={<EditOutlined />}
-                                    onClick={() => {
-                                      setEditingUser(u)
-                                      setUserModalOpen(true)
-                                    }}
-                                  />
-                                </Tooltip>
-                                <Tooltip title="Cấp lại mật khẩu">
-                                  <Button
-                                    size="small"
-                                    type="text"
-                                    icon={<KeyOutlined />}
-                                    onClick={() => {
-                                      setResetTarget(u)
-                                      setResetModalOpen(true)
-                                    }}
-                                  />
-                                </Tooltip>
-                                <Tooltip title={u.enabled ? 'Khoá tài khoản' : 'Mở khoá tài khoản'}>
-                                  <Button
-                                    size="small"
-                                    type="text"
-                                    icon={u.enabled ? <LockOutlined /> : <UnlockOutlined />}
-                                    onClick={() => handleToggleEnabled(u)}
-                                  />
-                                </Tooltip>
-                                <Popconfirm
-                                  title={`Xoá tài khoản ${u.username}?`}
-                                  description="Số ngày còn lại (nếu chưa phân bổ hết hạn) sẽ được hoàn vào quỹ đại lý."
-                                  okText="Xoá"
-                                  cancelText="Huỷ"
-                                  okButtonProps={{ danger: true }}
-                                  onConfirm={() => handleDeleteUser(u)}
-                                >
-                                  <Tooltip title="Xoá">
-                                    <Button size="small" type="text" danger icon={<DeleteOutlined />} />
-                                  </Tooltip>
-                                </Popconfirm>
-                              </>
-                            )}
+                            <Tooltip title="Chỉnh sửa & Gia hạn">
+                              <Button
+                                size="small"
+                                type="text"
+                                icon={<EditOutlined />}
+                                onClick={() => {
+                                  setEditingUser(u)
+                                  setUserModalOpen(true)
+                                }}
+                              />
+                            </Tooltip>
+                            <Tooltip title="Cấp lại mật khẩu">
+                              <Button
+                                size="small"
+                                type="text"
+                                icon={<KeyOutlined />}
+                                onClick={() => {
+                                  setResetTarget(u)
+                                  setResetModalOpen(true)
+                                }}
+                              />
+                            </Tooltip>
+                            <Tooltip title={u.enabled ? 'Khoá tài khoản' : 'Mở khoá tài khoản'}>
+                              <Button
+                                size="small"
+                                type="text"
+                                icon={u.enabled ? <LockOutlined /> : <UnlockOutlined />}
+                                onClick={() => handleToggleEnabled(u)}
+                              />
+                            </Tooltip>
+                            <Popconfirm
+                              title={`Xoá tài khoản ${u.username}?`}
+                              description="Số ngày còn lại (nếu chưa phân bổ hết hạn) sẽ được hoàn vào quỹ đại lý."
+                              okText="Xoá"
+                              cancelText="Huỷ"
+                              okButtonProps={{ danger: true }}
+                              onConfirm={() => handleDeleteUser(u)}
+                            >
+                              <Tooltip title="Xoá">
+                                <Button size="small" type="text" danger icon={<DeleteOutlined />} />
+                              </Tooltip>
+                            </Popconfirm>
                           </span>
                         </div>
                       )

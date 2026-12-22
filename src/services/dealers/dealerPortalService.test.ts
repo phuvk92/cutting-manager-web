@@ -60,4 +60,26 @@ describe('dealerPortalService', () => {
     await dealerPortalService.revokeMyDevice(9)
     expect(axiosClient.delete).toHaveBeenCalledWith(API_ENDPOINTS.SESSIONS_ME_DEVICE_REVOKE(9))
   })
+
+  it('calls V2 dealer-portal workers and workshop devices endpoints', async () => {
+    vi.mocked(axiosClient.get).mockResolvedValueOnce({
+      data: {
+        summary: { totalWorkers: 2, activeWorkers: 2, expiredWorkers: 0, expiringSoonWorkers: 0, lockedWorkers: 0, usedSeats: 2, maxSeats: 10, remainingSeats: 8 },
+        workers: { content: [], totalElements: 0, totalPages: 0, page: 0, size: 20 },
+      },
+    })
+    const res = await dealerPortalService.getWorkers({ search: 'tho', status: 'ACTIVE', page: 0, size: 20 })
+    expect(axiosClient.get).toHaveBeenCalledWith(API_ENDPOINTS.DEALER_PORTAL_WORKERS, {
+      params: { search: 'tho', status: 'ACTIVE', page: 0, size: 20 },
+      signal: undefined,
+    })
+    expect(res.summary.totalWorkers).toBe(2)
+
+    vi.mocked(axiosClient.get).mockResolvedValueOnce({ data: { content: [], totalElements: 0 } })
+    await dealerPortalService.getWorkshopDevices({ status: 'ACTIVE', page: 0, size: 100 })
+    expect(axiosClient.get).toHaveBeenCalledWith(API_ENDPOINTS.DEALER_PORTAL_DEVICES, {
+      params: { status: 'ACTIVE', page: 0, size: 100 },
+      signal: undefined,
+    })
+  })
 })

@@ -6,10 +6,14 @@ import {
   DealerPlanV2,
   DealerPortalOverviewV2,
   DealerPortalReportV2,
+  DealerPortalWorkersV2,
   DealerReportPeriod,
+  DealerWorkerFilterParams,
   UpdateDealerBrandingRequest,
 } from '@/types/dealerPortal'
 import { UserSessionDetailV2 } from '@/types/activityHistory'
+import { PageResponse } from '@/types/common'
+import { SystemDevice } from '@/types/device'
 import { UserDevice } from '@/types/user'
 
 export const dealerPortalService = {
@@ -36,6 +40,28 @@ export const dealerPortalService = {
     const response = await axiosClient.get<DealerPlanV2>(
       API_ENDPOINTS.DEALER_PORTAL_PLAN,
       { signal }
+    )
+    return response.data
+  },
+
+  getWorkers: async (
+    params?: DealerWorkerFilterParams,
+    signal?: AbortSignal
+  ): Promise<DealerPortalWorkersV2> => {
+    const response = await axiosClient.get<DealerPortalWorkersV2>(
+      API_ENDPOINTS.DEALER_PORTAL_WORKERS,
+      { params, signal }
+    )
+    return response.data
+  },
+
+  getWorkshopDevices: async (
+    params?: { status?: string; page?: number; size?: number },
+    signal?: AbortSignal
+  ): Promise<PageResponse<SystemDevice>> => {
+    const response = await axiosClient.get<PageResponse<SystemDevice>>(
+      API_ENDPOINTS.DEALER_PORTAL_DEVICES,
+      { params, signal }
     )
     return response.data
   },

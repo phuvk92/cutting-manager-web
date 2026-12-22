@@ -1,5 +1,7 @@
 import { DealerPackageResponse } from './dealer'
 import { DealerCutQuotaRecord } from './activityHistory'
+import { PageResponse } from './common'
+import { User } from './user'
 
 export interface DealerPortalOverviewV2 {
   dealer: {
@@ -168,4 +170,32 @@ export interface UpdateDealerBrandingRequest {
   receiptFooter?: string | null
   printLogoOnReceipt?: boolean
   watermarkPdf?: boolean
+}
+
+export type DealerWorkerStatusFilter = 'ALL' | 'ACTIVE' | 'EXPIRING_SOON' | 'EXPIRED' | 'LOCKED'
+
+export interface DealerWorkerSummaryV2 {
+  totalWorkers: number
+  activeWorkers: number
+  expiredWorkers: number
+  expiringSoonWorkers: number
+  lockedWorkers: number
+  usedSeats: number
+  maxSeats: number
+  remainingSeats: number
+}
+
+export interface DealerPortalWorkersV2 {
+  summary: DealerWorkerSummaryV2
+  workers: PageResponse<User>
+  checkedAt: string
+}
+
+export interface DealerWorkerFilterParams {
+  search?: string
+  status?: DealerWorkerStatusFilter
+  page?: number
+  size?: number
+  sortBy?: string
+  sortDirection?: 'ASC' | 'DESC'
 }

@@ -65,6 +65,8 @@ export const API_ENDPOINTS = {
   DEALER_PORTAL_OVERVIEW: '/v2/dealer-portal/overview',
   DEALER_PORTAL_REPORTS: '/v2/dealer-portal/reports',
   DEALER_PORTAL_PLAN: '/v2/dealer-portal/plan',
+  DEALER_PORTAL_WORKERS: '/v2/dealer-portal/workers',
+  DEALER_PORTAL_DEVICES: '/v2/dealer-portal/devices',
 
   // Dealer Branding V2 (AGENT self-service)
   DEALER_ME_BRANDING: '/v2/dealers/me/branding',
