@@ -16,7 +16,8 @@ export const DealerSubHeader: React.FC<DealerSubHeaderProps> = ({ title, subtitl
         justifyContent: 'space-between',
         flexWrap: 'wrap',
         gap: 10,
-        padding: '12px 24px',
+        minHeight: 43,
+        padding: '9px 24px',
         background: '#FBFBFA',
         borderBottom: '1px solid #D8D7D2',
       }}

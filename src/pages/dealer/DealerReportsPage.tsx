@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Button, Skeleton } from 'antd'
-import { PrinterOutlined } from '@ant-design/icons'
 import axios from 'axios'
-import dayjs from 'dayjs'
 import { DealerSubHeader } from '@/components/dealerPortal/DealerSubHeader'
 import { DealerNotLinkedNotice } from '@/components/dealerPortal/DealerNotLinkedNotice'
 import { dealerPortalService } from '@/services/dealers/dealerPortalService'
@@ -102,7 +100,6 @@ export const DealerReportsPage: React.FC = () => {
                 disabled={loading || !report}
                 style={{ marginLeft: 'auto' }}
               >
-                <PrinterOutlined />
                 Tải PDF
               </button>
             </div>
@@ -129,8 +126,8 @@ export const DealerReportsPage: React.FC = () => {
               <Skeleton active paragraph={{ rows: 6 }} />
             ) : report ? (
               <>
-                {/* 2 KPI Summary Cards */}
-                <div className="pcut-dp-kpi-2">
+                {/* 4 KPI Summary Cards matching Dealer Portal.dc.html */}
+                <div className="pcut-dp-kpi-4" style={{ gap: 14 }}>
                   <div
                     style={{
                       padding: '14px 16px',
@@ -151,9 +148,8 @@ export const DealerReportsPage: React.FC = () => {
                     >
                       {report.totalJobs.toLocaleString('vi-VN')}
                     </div>
-                    <div style={{ marginTop: 4, font: "400 11px 'IBM Plex Sans', sans-serif", color: '#8A8983' }}>
-                      Hoàn tất: {report.completedJobs.toLocaleString('vi-VN')} · Cần lưu ý:{' '}
-                      {report.errorJobs.toLocaleString('vi-VN')}
+                    <div style={{ marginTop: 4, font: "400 11px 'IBM Plex Sans', sans-serif", color: '#2E7D5B' }}>
+                      Hoàn tất: {report.completedJobs.toLocaleString('vi-VN')}
                     </div>
                   </div>
 
@@ -178,179 +174,236 @@ export const DealerReportsPage: React.FC = () => {
                       {report.uniqueVehicles.toLocaleString('vi-VN')}
                     </div>
                     <div style={{ marginTop: 4, font: "400 11px 'IBM Plex Sans', sans-serif", color: '#8A8983' }}>
-                      {report.uniqueWorkers} thợ tham gia · {report.totalCutsConsumed.toLocaleString('vi-VN')} lượt tiêu thụ
+                      {report.uniqueWorkers} thợ · {report.totalCutsConsumed.toLocaleString('vi-VN')} lượt
                     </div>
                   </div>
-                </div>
 
-                {/* Top Vehicle Models Horizontal Bar Card */}
-                <div
-                  style={{
-                    padding: '16px 18px',
-                    background: '#FBFBFA',
-                    border: '1px solid #E4E3DE',
-                    borderRadius: 6,
-                  }}
-                >
-                  <div style={{ font: "600 12.5px 'IBM Plex Sans', sans-serif", color: '#1B1B19' }}>
-                    Mẫu xe làm nhiều nhất
-                  </div>
-                  {report.topModels.length === 0 ? (
-                    <div
-                      style={{
-                        marginTop: 14,
-                        font: "400 12px 'IBM Plex Sans', sans-serif",
-                        color: '#8A8983',
-                      }}
-                    >
-                      Chưa có dữ liệu mẫu xe nào trong kỳ {report.periodLabel}.
-                    </div>
-                  ) : (
-                    <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 11 }}>
-                      {report.topModels.map(m => (
-                        <div key={m.vehicleLabel} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                          <span
-                            title={m.vehicleLabel}
-                            style={{
-                              width: 180,
-                              flex: 'none',
-                              font: "400 12px 'IBM Plex Sans', sans-serif",
-                              color: '#1B1B19',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {m.vehicleLabel}
-                          </span>
-                          <span
-                            style={{
-                              flex: 1,
-                              height: 8,
-                              borderRadius: 4,
-                              background: '#EDEBE6',
-                              overflow: 'hidden',
-                            }}
-                          >
-                            <span
-                              style={{
-                                display: 'block',
-                                height: 8,
-                                borderRadius: 4,
-                                background: '#7C3AED',
-                                width: `${m.sharePercent}%`,
-                              }}
-                            />
-                          </span>
-                          <span
-                            style={{
-                              width: 44,
-                              textAlign: 'right',
-                              font: "400 11.5px 'IBM Plex Mono', monospace",
-                              color: '#35342F',
-                            }}
-                          >
-                            {m.jobCount}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {/* Worker breakdown table */}
-                {report.workerBreakdown.length > 0 && (
                   <div
                     style={{
+                      padding: '14px 16px',
                       background: '#FBFBFA',
                       border: '1px solid #E4E3DE',
                       borderRadius: 6,
-                      overflow: 'hidden',
                     }}
                   >
+                    <div style={{ font: "400 11.5px 'IBM Plex Sans', sans-serif", color: '#6E6D68' }}>
+                      Phim tiêu hao
+                    </div>
                     <div
                       style={{
+                        marginTop: 7,
+                        font:
+                          report.totalFilmMeters !== null
+                            ? "500 24px 'IBM Plex Mono', monospace"
+                            : "500 15px 'IBM Plex Sans', sans-serif",
+                        color: report.totalFilmMeters !== null ? '#1B1B19' : '#8A8983',
+                        minHeight: 30,
                         display: 'flex',
                         alignItems: 'center',
-                        padding: '12px 16px',
-                        borderBottom: '1px solid #E4E3DE',
                       }}
                     >
-                      <span style={{ font: "600 12.5px 'IBM Plex Sans', sans-serif", color: '#1B1B19' }}>
-                        Sản lượng theo thợ trong kỳ
-                      </span>
-                      <span
+                      {report.totalFilmMeters !== null
+                        ? `${String(report.totalFilmMeters).replace('.', ',')} m`
+                        : 'Chưa có dữ liệu'}
+                    </div>
+                    <div style={{ marginTop: 4, font: "400 11px 'IBM Plex Sans', sans-serif", color: '#8A8983' }}>
+                      trong kỳ {report.periodLabel}
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      padding: '14px 16px',
+                      background: '#FBFBFA',
+                      border: '1px solid #E4E3DE',
+                      borderRadius: 6,
+                    }}
+                  >
+                    <div style={{ font: "400 11.5px 'IBM Plex Sans', sans-serif", color: '#6E6D68' }}>
+                      Hao phí do cắt lại
+                    </div>
+                    <div
+                      style={{
+                        marginTop: 7,
+                        font:
+                          report.wastedFilmMeters !== null && report.wastedFilmMeters !== undefined
+                            ? "500 24px 'IBM Plex Mono', monospace"
+                            : "500 15px 'IBM Plex Sans', sans-serif",
+                        color:
+                          report.wastedFilmMeters !== null && report.wastedFilmMeters !== undefined
+                            ? '#1B1B19'
+                            : '#8A8983',
+                        minHeight: 30,
+                        display: 'flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      {report.wastedFilmMeters !== null && report.wastedFilmMeters !== undefined
+                        ? `${String(report.wastedFilmMeters).replace('.', ',')} m`
+                        : 'Chưa có dữ liệu'}
+                    </div>
+                    <div
+                      style={{
+                        marginTop: 4,
+                        font: "400 11px 'IBM Plex Sans', sans-serif",
+                        color: report.errorJobs > 0 ? '#B4741E' : '#2E7D5B',
+                      }}
+                    >
+                      {report.errorJobs} job cần cắt lại / lệch dao
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2-Column Horizontal Bars matching Dealer Portal.dc.html */}
+                <div className="pcut-dp-grid-2" style={{ gap: 16 }}>
+                  <div
+                    style={{
+                      padding: '16px 18px',
+                      background: '#FBFBFA',
+                      border: '1px solid #E4E3DE',
+                      borderRadius: 6,
+                    }}
+                  >
+                    <div style={{ font: "600 12.5px 'IBM Plex Sans', sans-serif", color: '#1B1B19' }}>
+                      Mẫu xe làm nhiều nhất
+                    </div>
+                    {report.topModels.length === 0 ? (
+                      <div
                         style={{
-                          marginLeft: 'auto',
-                          font: "400 11px 'IBM Plex Sans', sans-serif",
+                          marginTop: 14,
+                          font: "400 12px 'IBM Plex Sans', sans-serif",
                           color: '#8A8983',
                         }}
                       >
-                        {report.periodLabel}
-                      </span>
-                    </div>
-                    <div className="pcut-table-scroll">
-                      <div>
-                        <div
-                          style={{
-                            display: 'grid',
-                            gridTemplateColumns: '1fr 110px 110px 140px',
-                            padding: '8px 16px',
-                            background: '#F1F0EC',
-                            borderBottom: '1px solid #E4E3DE',
-                            font: "600 10.5px 'IBM Plex Sans', sans-serif",
-                            letterSpacing: '0.04em',
-                            color: '#6E6D68',
-                          }}
-                        >
-                          <span>Thợ</span>
-                          <span style={{ textAlign: 'right' }}>Job</span>
-                          <span style={{ textAlign: 'right' }}>Cắt lỗi</span>
-                          <span style={{ textAlign: 'right' }}>Ca gần nhất</span>
-                        </div>
-                        {report.workerBreakdown.map(w => (
-                          <div
-                            key={w.username}
-                            className="pcut-dp-row"
-                            style={{
-                              display: 'grid',
-                              gridTemplateColumns: '1fr 110px 110px 140px',
-                              padding: '10px 16px',
-                              borderBottom: '1px solid #EFEEEA',
-                              font: "400 12px 'IBM Plex Sans', sans-serif",
-                              color: '#1B1B19',
-                            }}
-                          >
-                            <span style={{ fontWeight: 500 }}>{w.fullName}</span>
-                            <span style={{ textAlign: 'right', fontFamily: "'IBM Plex Mono', monospace" }}>
-                              {w.totalJobs}
+                        Chưa có dữ liệu mẫu xe nào trong kỳ {report.periodLabel}.
+                      </div>
+                    ) : (
+                      <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 11 }}>
+                        {report.topModels.map(m => (
+                          <div key={m.vehicleLabel} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <span
+                              title={m.vehicleLabel}
+                              style={{
+                                width: 168,
+                                flex: 'none',
+                                font: "400 12px 'IBM Plex Sans', sans-serif",
+                                color: '#1B1B19',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {m.vehicleLabel}
                             </span>
                             <span
                               style={{
-                                textAlign: 'right',
-                                fontFamily: "'IBM Plex Mono', monospace",
-                                color: (w.errorRatePercent ?? 0) >= 3 ? '#C2452D' : '#2E7D5B',
+                                flex: 1,
+                                height: 8,
+                                borderRadius: 4,
+                                background: '#EDEBE6',
+                                overflow: 'hidden',
                               }}
                             >
-                              {w.errorRatePercent !== null
-                                ? `${String(w.errorRatePercent).replace('.', ',')}%`
-                                : '—'}
+                              <span
+                                style={{
+                                  display: 'block',
+                                  height: 8,
+                                  borderRadius: 4,
+                                  background: '#7C3AED',
+                                  width: `${m.sharePercent}%`,
+                                }}
+                              />
                             </span>
                             <span
                               style={{
+                                width: 44,
                                 textAlign: 'right',
-                                fontFamily: "'IBM Plex Mono', monospace",
-                                color: '#6E6D68',
+                                font: "400 11.5px 'IBM Plex Mono', monospace",
+                                color: '#35342F',
                               }}
                             >
-                              {w.lastCutAt ? dayjs(w.lastCutAt).format('DD/MM HH:mm') : '—'}
+                              {m.jobCount}
                             </span>
                           </div>
                         ))}
                       </div>
-                    </div>
+                    )}
                   </div>
-                )}
+
+                  <div
+                    style={{
+                      padding: '16px 18px',
+                      background: '#FBFBFA',
+                      border: '1px solid #E4E3DE',
+                      borderRadius: 6,
+                    }}
+                  >
+                    <div style={{ font: "600 12.5px 'IBM Plex Sans', sans-serif", color: '#1B1B19' }}>
+                      Nguyên nhân cắt lỗi
+                    </div>
+                    {!report.errorCauses || report.errorCauses.length === 0 ? (
+                      <div
+                        style={{
+                          marginTop: 14,
+                          font: "400 12px 'IBM Plex Sans', sans-serif",
+                          color: '#2E7D5B',
+                        }}
+                      >
+                        Không có lỗi cắt nào ghi nhận trong kỳ {report.periodLabel}.
+                      </div>
+                    ) : (
+                      <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 11 }}>
+                        {report.errorCauses.map(c => (
+                          <div key={c.code} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <span
+                              title={c.label}
+                              style={{
+                                width: 168,
+                                flex: 'none',
+                                font: "400 12px 'IBM Plex Sans', sans-serif",
+                                color: '#1B1B19',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {c.label}
+                            </span>
+                            <span
+                              style={{
+                                flex: 1,
+                                height: 8,
+                                borderRadius: 4,
+                                background: '#EDEBE6',
+                                overflow: 'hidden',
+                              }}
+                            >
+                              <span
+                                style={{
+                                  display: 'block',
+                                  height: 8,
+                                  borderRadius: 4,
+                                  background: c.color || '#B4741E',
+                                  width: `${c.sharePercent}%`,
+                                }}
+                              />
+                            </span>
+                            <span
+                              style={{
+                                width: 44,
+                                textAlign: 'right',
+                                font: "400 11.5px 'IBM Plex Mono', monospace",
+                                color: '#35342F',
+                              }}
+                            >
+                              {c.count}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
               </>
             ) : null}
           </div>

@@ -321,7 +321,8 @@ export const UserModal: React.FC<UserModalProps> = ({
     // Quota validation errors (blocking for Agent; live warning for Admin with dealer)
     let poolWarning: string | null = null
     if (activePool) {
-      if (activePool.expired) {
+      const isPoolExpired = Boolean((activePool as any).packageExpired ?? (activePool as any).expired)
+      if (isPoolExpired) {
         poolWarning = `Gói đại lý đã hết hạn hiệu lực (${dayjs(activePool.packageExpiryDate).format('DD/MM/YYYY')}), không thể thao tác!`
       } else if (activePool.packageStatus !== 'ACTIVE') {
         poolWarning = `Gói đại lý đang ở trạng thái không hoạt động (${activePool.packageStatus})!`

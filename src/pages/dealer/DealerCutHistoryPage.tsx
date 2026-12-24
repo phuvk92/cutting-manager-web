@@ -25,6 +25,7 @@ export const DealerCutHistoryPage: React.FC = () => {
             hideHeader={true}
             hideDealerFilter={true}
             hideQuotaLedgerSubTab={true}
+            dealerPortalCompact={true}
           />
         )}
       </div>

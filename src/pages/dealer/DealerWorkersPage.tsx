@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { Button, Drawer, Empty, Input, Modal, Pagination, Popconfirm, Select, Skeleton, Tooltip, message } from 'antd'
+import { Button, Drawer, Empty, Modal, Pagination, Popconfirm, Skeleton, Tooltip, message } from 'antd'
 import {
   DeleteOutlined,
   EditOutlined,
@@ -7,7 +7,6 @@ import {
   LaptopOutlined,
   LockOutlined,
   ReloadOutlined,
-  SearchOutlined,
   UnlockOutlined,
 } from '@ant-design/icons'
 import axios from 'axios'
@@ -18,7 +17,7 @@ import { userService } from '@/services/users/userService'
 import { dealerPortalService } from '@/services/dealers/dealerPortalService'
 import { User } from '@/types/user'
 import { SystemDevice } from '@/types/device'
-import { DealerWorkerStatusFilter, DealerWorkerSummaryV2 } from '@/types/dealerPortal'
+import { DealerWorkerSummaryV2 } from '@/types/dealerPortal'
 import { useAuthStore } from '@/stores/authStore'
 import { extractApiError } from '@/utils/error'
 import { UserModal } from '@/features/users/UserModal'
@@ -50,16 +49,13 @@ export const DealerWorkersPage: React.FC = () => {
 
   const [users, setUsers] = useState<User[]>([])
   const [summary, setSummary] = useState<DealerWorkerSummaryV2 | null>(null)
+  const [monthlyJobsByUserId, setMonthlyJobsByUserId] = useState<Record<string, number>>({})
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(0)
   const [size] = useState(20)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [notLinkedError, setNotLinkedError] = useState<string | null>(null)
-
-  const [searchInput, setSearchInput] = useState('')
-  const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<DealerWorkerStatusFilter>('ALL')
 
   const [userModalOpen, setUserModalOpen] = useState(false)
   const [editingUser, setEditingUser] = useState<User | null>(null)
@@ -85,8 +81,6 @@ export const DealerWorkersPage: React.FC = () => {
     try {
       const res = await dealerPortalService.getWorkers(
         {
-          search: search || undefined,
-          status: statusFilter,
           page,
           size,
           sortBy: 'createdAt',
@@ -96,6 +90,7 @@ export const DealerWorkersPage: React.FC = () => {
       )
       setSummary(res.summary)
       setUsers(res.workers?.content || [])
+      setMonthlyJobsByUserId(res.monthlyJobsByUserId || {})
       setTotal(res.workers?.totalElements || 0)
     } catch (err) {
       if (axios.isCancel(err)) return
@@ -108,7 +103,7 @@ export const DealerWorkersPage: React.FC = () => {
     } finally {
       setLoading(false)
     }
-  }, [currentUser?.dealerId, search, statusFilter, page, size])
+  }, [currentUser?.dealerId, page, size])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -176,13 +171,6 @@ export const DealerWorkersPage: React.FC = () => {
 
   const usedSeats = summary?.usedSeats ?? 0
   const maxSeats = summary?.maxSeats ?? 0
-  const totalWorkersCount = summary?.totalWorkers ?? 0
-  const hasActiveFilter = Boolean(search) || statusFilter !== 'ALL'
-
-  const handleSelectStatusFilter = (nextStatus: DealerWorkerStatusFilter) => {
-    setStatusFilter(nextStatus)
-    setPage(0)
-  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
@@ -196,122 +184,7 @@ export const DealerWorkersPage: React.FC = () => {
           <DealerNotLinkedNotice message={notLinkedError} />
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {/* Summary Cards (chỉ tính tài khoản USER thuộc đại lý) */}
-            <div className="pcut-dp-kpi-4">
-              <button
-                type="button"
-                onClick={() => handleSelectStatusFilter('ALL')}
-                style={{
-                  textAlign: 'left',
-                  padding: '12px 14px',
-                  background: '#FBFBFA',
-                  border: statusFilter === 'ALL' ? '1px solid #6C3BD6' : '1px solid #E4E3DE',
-                  borderRadius: 6,
-                  cursor: 'pointer',
-                }}
-              >
-                <div style={{ font: "400 11.5px 'IBM Plex Sans', sans-serif", color: '#6E6D68' }}>
-                  Tổng số thợ
-                </div>
-                <div style={{ marginTop: 6, font: "500 22px 'IBM Plex Mono', monospace", color: '#1B1B19' }}>
-                  {summary ? totalWorkersCount.toLocaleString('vi-VN') : '—'}
-                </div>
-                <div style={{ marginTop: 3, font: "400 11px 'IBM Plex Sans', sans-serif", color: '#8A8983' }}>
-                  Đang dùng{' '}
-                  <span style={{ fontFamily: "'IBM Plex Mono', monospace", color: '#35342F' }}>
-                    {summary ? `${usedSeats} / ${maxSeats}` : '...'}
-                  </span>{' '}
-                  ghế license
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSelectStatusFilter('ACTIVE')}
-                style={{
-                  textAlign: 'left',
-                  padding: '12px 14px',
-                  background: '#FBFBFA',
-                  border: statusFilter === 'ACTIVE' ? '1px solid #2E7D5B' : '1px solid #E4E3DE',
-                  borderRadius: 6,
-                  cursor: 'pointer',
-                }}
-              >
-                <div style={{ font: "400 11.5px 'IBM Plex Sans', sans-serif", color: '#6E6D68' }}>
-                  Thợ đang hoạt động
-                </div>
-                <div style={{ marginTop: 6, font: "500 22px 'IBM Plex Mono', monospace", color: '#2E7D5B' }}>
-                  {summary ? summary.activeWorkers.toLocaleString('vi-VN') : '—'}
-                </div>
-                <div style={{ marginTop: 3, font: "400 11px 'IBM Plex Sans', sans-serif", color: '#8A8983' }}>
-                  Tài khoản hợp lệ & đang mở
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSelectStatusFilter('EXPIRING_SOON')}
-                style={{
-                  textAlign: 'left',
-                  padding: '12px 14px',
-                  background: '#FBFBFA',
-                  border: statusFilter === 'EXPIRING_SOON' ? '1px solid #8A5A12' : '1px solid #E4E3DE',
-                  borderRadius: 6,
-                  cursor: 'pointer',
-                }}
-              >
-                <div style={{ font: "400 11.5px 'IBM Plex Sans', sans-serif", color: '#6E6D68' }}>
-                  Sắp hết hạn
-                </div>
-                <div
-                  style={{
-                    marginTop: 6,
-                    font: "500 22px 'IBM Plex Mono', monospace",
-                    color: (summary?.expiringSoonWorkers ?? 0) > 0 ? '#8A5A12' : '#1B1B19',
-                  }}
-                >
-                  {summary ? summary.expiringSoonWorkers.toLocaleString('vi-VN') : '—'}
-                </div>
-                <div style={{ marginTop: 3, font: "400 11px 'IBM Plex Sans', sans-serif", color: '#8A8983' }}>
-                  Hết hạn trong 7 ngày tới
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSelectStatusFilter('EXPIRED')}
-                style={{
-                  textAlign: 'left',
-                  padding: '12px 14px',
-                  background: '#FBFBFA',
-                  border: statusFilter === 'EXPIRED' ? '1px solid #A93823' : '1px solid #E4E3DE',
-                  borderRadius: 6,
-                  cursor: 'pointer',
-                }}
-              >
-                <div style={{ font: "400 11.5px 'IBM Plex Sans', sans-serif", color: '#6E6D68' }}>
-                  Hết hạn / Đã khoá
-                </div>
-                <div
-                  style={{
-                    marginTop: 6,
-                    font: "500 22px 'IBM Plex Mono', monospace",
-                    color: (summary?.expiredWorkers ?? 0) > 0 ? '#A93823' : '#1B1B19',
-                  }}
-                >
-                  {summary ? summary.expiredWorkers.toLocaleString('vi-VN') : '—'}
-                </div>
-                <div style={{ marginTop: 3, font: "400 11px 'IBM Plex Sans', sans-serif", color: '#8A8983' }}>
-                  Đã khoá:{' '}
-                  <span style={{ fontFamily: "'IBM Plex Mono', monospace", color: '#35342F' }}>
-                    {summary ? summary.lockedWorkers.toLocaleString('vi-VN') : '—'}
-                  </span>{' '}
-                  tài khoản
-                </div>
-              </button>
-            </div>
-
-            {/* Top Bar */}
+            {/* Top Bar matching Dealer Portal.dc.html */}
             <div
               style={{
                 display: 'flex',
@@ -321,60 +194,14 @@ export const DealerWorkersPage: React.FC = () => {
               }}
             >
               <span style={{ font: "400 11.5px 'IBM Plex Sans', sans-serif", color: '#6E6D68' }}>
-                Hiển thị{' '}
+                Đang dùng{' '}
                 <span style={{ fontFamily: "'IBM Plex Mono', monospace", color: '#1B1B19', fontWeight: 500 }}>
-                  {total.toLocaleString('vi-VN')}
+                  {summary ? `${usedSeats} / ${maxSeats}` : '...'}
                 </span>{' '}
-                tài khoản thợ
+                ghế license
               </span>
 
-              <Input
-                allowClear
-                size="small"
-                prefix={<SearchOutlined style={{ color: '#A3A29C' }} />}
-                placeholder="Tìm tên, username..."
-                value={searchInput}
-                onChange={e => {
-                  const v = e.target.value
-                  setSearchInput(v)
-                  if (!v) {
-                    setSearch('')
-                    setPage(0)
-                  }
-                }}
-                onPressEnter={() => {
-                  setSearch(searchInput.trim())
-                  setPage(0)
-                }}
-                style={{ width: 200, borderRadius: 5 }}
-              />
-
-              <Select
-                size="small"
-                value={statusFilter}
-                onChange={v => {
-                  setStatusFilter(v)
-                  setPage(0)
-                }}
-                style={{ width: 150 }}
-                options={[
-                  { value: 'ALL', label: 'Tất cả trạng thái' },
-                  { value: 'ACTIVE', label: 'Hoạt động' },
-                  { value: 'EXPIRING_SOON', label: 'Sắp hết hạn' },
-                  { value: 'EXPIRED', label: 'Hết hạn' },
-                  { value: 'LOCKED', label: 'Đã khoá' },
-                ]}
-              />
-
               <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <button
-                  type="button"
-                  className="pcut-dp-btn-secondary"
-                  onClick={() => loadData()}
-                  disabled={loading}
-                >
-                  <ReloadOutlined spin={loading} />
-                </button>
                 <button
                   type="button"
                   className="pcut-dp-btn-secondary"
@@ -433,7 +260,7 @@ export const DealerWorkersPage: React.FC = () => {
                   <div
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: '1fr 145px 125px 88px 130px 108px 140px',
+                      gridTemplateColumns: '1fr 140px 105px 76px 120px 80px 100px 136px',
                       padding: '9px 16px',
                       background: '#F1F0EC',
                       borderBottom: '1px solid #E4E3DE',
@@ -447,6 +274,7 @@ export const DealerWorkersPage: React.FC = () => {
                     <span>Vai trò</span>
                     <span style={{ textAlign: 'right' }}>Thiết bị</span>
                     <span style={{ textAlign: 'right' }}>Đăng nhập cuối</span>
+                    <span style={{ textAlign: 'right' }}>Job tháng</span>
                     <span style={{ textAlign: 'right' }}>Trạng thái</span>
                     <span style={{ textAlign: 'right' }}>Thao tác</span>
                   </div>
@@ -457,23 +285,7 @@ export const DealerWorkersPage: React.FC = () => {
                     </div>
                   ) : users.length === 0 ? (
                     <div style={{ padding: '28px 16px', textAlign: 'center' }}>
-                      {!hasActiveFilter || totalWorkersCount === 0 ? (
-                        <Empty description="Xưởng chưa có thợ nào." />
-                      ) : (
-                        <Empty description="Không tìm thấy thợ phù hợp với bộ lọc.">
-                          <Button
-                            size="small"
-                            onClick={() => {
-                              setSearchInput('')
-                              setSearch('')
-                              setStatusFilter('ALL')
-                              setPage(0)
-                            }}
-                          >
-                            Xoá bộ lọc
-                          </Button>
-                        </Empty>
-                      )}
+                      <Empty description="Xưởng chưa có thợ nào." />
                     </div>
                   ) : (
                     users.map(u => {
@@ -485,13 +297,15 @@ export const DealerWorkersPage: React.FC = () => {
                         ? dayjs(u.lastLoginAt).format('DD/MM HH:mm')
                         : 'Chưa ghi nhận'
 
+                      const monthlyJobs = monthlyJobsByUserId[String(u.id)] ?? 0
+
                       return (
                         <div
                           key={u.id}
                           className="pcut-dp-row"
                           style={{
                             display: 'grid',
-                            gridTemplateColumns: '1fr 145px 125px 88px 130px 108px 140px',
+                            gridTemplateColumns: '1fr 140px 105px 76px 120px 80px 100px 136px',
                             alignItems: 'center',
                             padding: '10px 16px',
                             borderBottom: '1px solid #EFEEEA',
@@ -574,6 +388,16 @@ export const DealerWorkersPage: React.FC = () => {
                             }}
                           >
                             {lastLoginLabel}
+                          </span>
+
+                          <span
+                            style={{
+                              textAlign: 'right',
+                              fontFamily: "'IBM Plex Mono', monospace",
+                              color: '#1B1B19',
+                            }}
+                          >
+                            {monthlyJobs.toLocaleString('vi-VN')}
                           </span>
 
                           <span style={{ display: 'flex', justifyContent: 'flex-end' }}>

@@ -20,6 +20,7 @@ const DealersPage = lazy(() => import('@/pages/DealersPage').then(m => ({ defaul
 const DealerSettingsPage = lazy(() => import('@/pages/DealerSettingsPage').then(m => ({ default: m.DealerSettingsPage })))
 const DealerCutHistoryPage = lazy(() => import('@/pages/dealer/DealerCutHistoryPage').then(m => ({ default: m.DealerCutHistoryPage })))
 const DealerReportsPage = lazy(() => import('@/pages/dealer/DealerReportsPage').then(m => ({ default: m.DealerReportsPage })))
+const DealerLibraryPage = lazy(() => import('@/pages/dealer/DealerLibraryPage').then(m => ({ default: m.DealerLibraryPage })))
 const DealerPlanPage = lazy(() => import('@/pages/dealer/DealerPlanPage').then(m => ({ default: m.DealerPlanPage })))
 const SessionsPage = lazy(() => import('@/pages/SessionsPage').then(m => ({ default: m.SessionsPage })))
 const BulkUploadPage = lazy(() => import('@/pages/BulkUploadPage').then(m => ({ default: m.BulkUploadPage })))
@@ -66,6 +67,7 @@ export const AppRoutes: React.FC = () => {
               <Route path="/dealer/overview" element={<Navigate to="/dashboard" replace />} />
               <Route path="/dealer/cut-history" element={<DealerCutHistoryPage />} />
               <Route path="/dealer/reports" element={<DealerReportsPage />} />
+              <Route path="/dealer/library" element={<DealerLibraryPage />} />
               <Route path="/dealer/plan" element={<DealerPlanPage />} />
               <Route path="/dealer/branding" element={<DealerSettingsPage />} />
               <Route path="/dealer-settings" element={<DealerSettingsPage />} />

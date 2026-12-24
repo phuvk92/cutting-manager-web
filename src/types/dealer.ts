@@ -143,8 +143,10 @@ export interface DealerPackageResponse {
   packageStartDate?: string | null
   packageExpiryDate?: string | null
   packageStatus: 'ACTIVE' | 'EXPIRED' | 'SUSPENDED' | string
-  expired: boolean
-  active: boolean
+  packageExpired?: boolean
+  packageActive?: boolean
+  expired?: boolean
+  active?: boolean
 }
 
 export interface DealerStats {

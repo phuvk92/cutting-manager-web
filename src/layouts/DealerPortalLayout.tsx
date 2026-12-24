@@ -89,6 +89,19 @@ const NAV_GROUPS: Array<{ section: string; items: NavItem[] }> = [
           </svg>
         ),
       },
+      {
+        key: 'library',
+        route: '/dealer/library',
+        matchPrefixes: ['/dealer/library', '/admin/user-saved-files'],
+        label: 'Kho mẫu riêng',
+        icon: (
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A4945" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <ellipse cx="12" cy="6" rx="7.5" ry="3" />
+            <path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6" />
+            <path d="M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6" />
+          </svg>
+        ),
+      },
     ],
   },
   {
@@ -149,7 +162,13 @@ export const DealerPortalLayout: React.FC = () => {
   useSessionHeartbeat()
   const navigate = useNavigate()
   const location = useLocation()
-  const { user, logout } = useAuthStore()
+  const { user, logout, fetchCurrentUser } = useAuthStore()
+
+  useEffect(() => {
+    if (user && !user.fullName) {
+      fetchCurrentUser().catch(() => {})
+    }
+  }, [user, fetchCurrentUser])
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [dealer, setDealer] = useState<Dealer | null>(null)
@@ -241,6 +260,12 @@ export const DealerPortalLayout: React.FC = () => {
     ? dayjs(pkg.packageExpiryDate).diff(dayjs().startOf('day'), 'day')
     : null
 
+  const isPkgExpired = Boolean(pkg?.packageExpired ?? pkg?.expired)
+  const isPkgActive = Boolean(
+    pkg &&
+      (pkg.packageActive ?? pkg.active ?? pkg.packageStatus === 'ACTIVE') &&
+      !isPkgExpired
+  )
   const usedSeats = pkg?.createdAccounts ?? null
   const maxSeats = pkg?.maxAccounts ?? null
   const seatPercent =
@@ -477,9 +502,11 @@ export const DealerPortalLayout: React.FC = () => {
             </span>
           )}
           <span
+            title={dealerName}
             style={{
               font: "500 12.5px 'IBM Plex Sans', sans-serif",
               color: '#1B1B19',
+              maxWidth: 220,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
@@ -489,9 +516,14 @@ export const DealerPortalLayout: React.FC = () => {
           </span>
           <span
             className="pcut-header-badge"
+            title={dealerCode}
             style={{
               font: "400 11px 'IBM Plex Mono', monospace",
               color: '#8A8983',
+              maxWidth: 110,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
               flex: 'none',
             }}
           >
@@ -500,7 +532,7 @@ export const DealerPortalLayout: React.FC = () => {
         </div>
 
         {/* Right Controls */}
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10, flex: 'none' }}>
           <button
             type="button"
             className="pcut-header-badge"
@@ -510,14 +542,16 @@ export const DealerPortalLayout: React.FC = () => {
               alignItems: 'center',
               gap: 7,
               padding: '5px 10px',
+              whiteSpace: 'nowrap',
+              flex: 'none',
               background: !user?.dealerId
                 ? '#FBF0DF'
-                : pkg?.expired || (pkg && !pkg.active)
+                : pkg && (isPkgExpired || !isPkgActive)
                   ? '#FAE7E3'
                   : '#F6F4FD',
               border: !user?.dealerId
                 ? '1px solid #EAD1A6'
-                : pkg?.expired || (pkg && !pkg.active)
+                : pkg && (isPkgExpired || !isPkgActive)
                   ? '1px solid #F2C6BD'
                   : '1px solid #DDD2FA',
               borderRadius: 5,
@@ -528,11 +562,11 @@ export const DealerPortalLayout: React.FC = () => {
               <span style={{ font: "500 11px 'IBM Plex Sans', sans-serif", color: '#8A5A12' }}>
                 Chưa gán đại lý
               </span>
-            ) : pkg?.expired ? (
+            ) : isPkgExpired ? (
               <span style={{ font: "500 11px 'IBM Plex Sans', sans-serif", color: '#A93823' }}>
                 Gói {planName} · Đã hết hạn
               </span>
-            ) : pkg && !pkg.active ? (
+            ) : pkg && !isPkgActive ? (
               <span style={{ font: "500 11px 'IBM Plex Sans', sans-serif", color: '#A93823' }}>
                 Gói {planName} · {pkg.packageStatus}
               </span>
@@ -563,6 +597,8 @@ export const DealerPortalLayout: React.FC = () => {
                 border: '1px solid #D8D7D2',
                 borderRadius: 20,
                 cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                flex: 'none',
               }}
             >
               {user?.avatar ? (

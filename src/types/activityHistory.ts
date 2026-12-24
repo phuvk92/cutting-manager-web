@@ -74,6 +74,7 @@ export interface CutJobV2Record {
   balanceAfter?: number | null
   userId?: number | null
   username?: string | null
+  userFullName?: string | null
   dealerId?: number | null
   dealerName?: string | null
   deviceId?: number | null
@@ -96,6 +97,7 @@ export interface CutHistoryStatsV2 {
   uniqueWorkers: number
   totalCutsConsumed: number
   workers: string[]
+  workerOptions?: Array<{ username: string; fullName?: string | null }>
 }
 
 export interface CutQuotaLedgerRecord {

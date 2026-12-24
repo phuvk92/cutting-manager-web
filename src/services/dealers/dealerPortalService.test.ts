@@ -81,5 +81,15 @@ describe('dealerPortalService', () => {
       params: { status: 'ACTIVE', page: 0, size: 100 },
       signal: undefined,
     })
+
+    vi.mocked(axiosClient.get).mockResolvedValueOnce({
+      data: { systemTemplateCount: 2, dealerTemplateCount: 1, usedStorageBytes: 2048, items: { content: [], totalElements: 0 } },
+    })
+    const lib = await dealerPortalService.getLibrary({ search: 'VF', page: 0, size: 20 })
+    expect(axiosClient.get).toHaveBeenCalledWith(API_ENDPOINTS.DEALER_PORTAL_LIBRARY, {
+      params: { search: 'VF', page: 0, size: 20 },
+      signal: undefined,
+    })
+    expect(lib.dealerTemplateCount).toBe(1)
   })
 })

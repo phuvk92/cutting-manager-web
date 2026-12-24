@@ -385,6 +385,13 @@ html, body {
   align-items: start;
 }
 
+.pcut-dp-plan-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  align-items: start;
+}
+
 .pcut-dp-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -405,7 +412,8 @@ html, body {
 }
 
 @media (max-width: 1120px) {
-  .pcut-dp-split-side {
+  .pcut-dp-split-side,
+  .pcut-dp-plan-split {
     grid-template-columns: 1fr;
   }
   .pcut-dp-kpi-4 {

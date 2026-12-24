@@ -37,6 +37,8 @@ export interface DealerPortalOverviewV2 {
     totalWorkers: number
     onlineWorkers: number
     presenceVerified: boolean
+    monthFilmMeters?: number | null
+    avgFilmMetersPerJob?: number | null
   }
   dailyOutput: Array<{
     date: string
@@ -63,6 +65,7 @@ export interface DealerPortalOverviewV2 {
     errorJobs: number
     errorRatePercent: number | null
     lastCutAt: string | null
+    totalFilmMeters?: number | null
   }>
   generatedAt: string
 }
@@ -84,10 +87,18 @@ export interface DealerPortalReportV2 {
   uniqueWorkers: number
   totalCutsConsumed: number
   totalFilmMeters: number | null
+  wastedFilmMeters?: number | null
   topModels: Array<{
     vehicleLabel: string
     jobCount: number
     sharePercent: number
+  }>
+  errorCauses?: Array<{
+    code: string
+    label: string
+    count: number
+    sharePercent: number
+    color: string
   }>
   workerBreakdown: Array<{
     userId: number | null
@@ -97,6 +108,7 @@ export interface DealerPortalReportV2 {
     errorJobs: number
     errorRatePercent: number | null
     lastCutAt: string | null
+    totalFilmMeters?: number | null
   }>
   generatedAt: string
 }
@@ -188,7 +200,30 @@ export interface DealerWorkerSummaryV2 {
 export interface DealerPortalWorkersV2 {
   summary: DealerWorkerSummaryV2
   workers: PageResponse<User>
+  monthlyJobsByUserId?: Record<string, number>
   checkedAt: string
+}
+
+export interface DealerLibraryItemV2 {
+  id: number
+  fileName: string
+  brandName: string | null
+  modelName: string | null
+  categoryName: string | null
+  fileSize: number | null
+  uploadedByUsername: string | null
+  uploadedByFullName: string | null
+  createdAt: string
+  updatedAt: string | null
+  status: string
+}
+
+export interface DealerPortalLibraryV2 {
+  systemTemplateCount: number
+  dealerTemplateCount: number
+  usedStorageBytes: number
+  items: PageResponse<DealerLibraryItemV2>
+  generatedAt: string
 }
 
 export interface DealerWorkerFilterParams {

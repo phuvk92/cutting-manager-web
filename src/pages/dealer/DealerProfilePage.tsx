@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { Button, Input, Modal, Popconfirm, Select, Skeleton, message } from 'antd'
+import { Button, Input, Modal, Popconfirm, Skeleton, message } from 'antd'
 import axios from 'axios'
 import dayjs from 'dayjs'
 import { DealerSubHeader } from '@/components/dealerPortal/DealerSubHeader'
@@ -269,15 +269,48 @@ export const DealerProfilePage: React.FC = () => {
                   <span style={{ font: "400 11.5px 'IBM Plex Sans', sans-serif", color: '#6E6D68' }}>
                     Đơn vị đo mặc định
                   </span>
-                  <Select
-                    value={defaultUnit}
-                    onChange={setDefaultUnit}
-                    options={[
-                      { value: 'mm', label: 'mm (Milimét)' },
-                      { value: 'cm', label: 'cm (Centimét)' },
-                      { value: 'inch', label: 'inch (Inch)' },
-                    ]}
-                  />
+                  <div style={{ position: 'relative' }}>
+                    <select
+                      value={defaultUnit}
+                      onChange={e => setDefaultUnit(e.target.value)}
+                      style={{
+                        width: '100%',
+                        height: 35,
+                        padding: '0 28px 0 10px',
+                        border: '1px solid #D8D7D2',
+                        borderRadius: 4,
+                        background: '#FFFFFF',
+                        outline: 'none',
+                        appearance: 'none',
+                        WebkitAppearance: 'none',
+                        font: "400 12.5px 'IBM Plex Sans', sans-serif",
+                        color: '#1B1B19',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <option value="mm">mm (Milimét)</option>
+                      <option value="cm">cm (Centimét)</option>
+                      <option value="inch">inch (Inch)</option>
+                    </select>
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#7C3AED"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      style={{
+                        position: 'absolute',
+                        right: 10,
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        pointerEvents: 'none',
+                      }}
+                    >
+                      <path d="M6 9.5 12 15.5 18 9.5" />
+                    </svg>
+                  </div>
                 </div>
               </div>
 

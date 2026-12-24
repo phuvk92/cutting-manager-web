@@ -30,6 +30,7 @@ interface CutHistoryPanelProps {
   hideFilters?: boolean
   hideHeader?: boolean
   hideQuotaLedgerSubTab?: boolean
+  dealerPortalCompact?: boolean
   onSelectUsername?: (username: string, userId?: number | null) => void
   onSelectDealer?: (dealerId: number) => void
 }
@@ -85,6 +86,7 @@ export const CutHistoryPanel: React.FC<CutHistoryPanelProps> = ({
   hideFilters = false,
   hideHeader = false,
   hideQuotaLedgerSubTab = false,
+  dealerPortalCompact = false,
   onSelectUsername,
   onSelectDealer,
 }) => {
@@ -275,13 +277,28 @@ export const CutHistoryPanel: React.FC<CutHistoryPanelProps> = ({
   }, [records])
 
   const workerOptions = useMemo(() => {
-    const set = new Set<string>(stats?.workers || [])
+    const map = new Map<string, string>()
+    if (stats?.workerOptions && stats.workerOptions.length > 0) {
+      stats.workerOptions.forEach(opt => {
+        if (opt.username) {
+          map.set(opt.username, opt.fullName?.trim() || opt.username)
+        }
+      })
+    } else {
+      ;(stats?.workers || []).forEach(u => map.set(u, u))
+    }
     records.forEach(r => {
-      if (r.username) set.add(r.username)
+      if (r.username && !map.has(r.username)) {
+        map.set(r.username, r.userFullName?.trim() || r.username)
+      }
     })
-    if (username) set.add(username)
-    return Array.from(set).sort((a, b) => a.localeCompare(b))
-  }, [stats?.workers, records, username])
+    if (username && !map.has(username)) {
+      map.set(username, username)
+    }
+    return Array.from(map.entries())
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label))
+  }, [stats?.workerOptions, stats?.workers, records, username])
 
   const rangeValue: [Dayjs, Dayjs] | null = from && to ? [dayjs(from), dayjs(to)] : null
 
@@ -366,7 +383,101 @@ export const CutHistoryPanel: React.FC<CutHistoryPanelProps> = ({
       )}
 
       {/* Thanh công cụ & bộ lọc bám sát Dealer Portal.dc.html */}
-      {!hideFilters && (
+      {!hideFilters && dealerPortalCompact && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 8,
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              height: 30,
+              padding: '0 10px',
+              background: '#FFFFFF',
+              border: '1px solid #D8D7D2',
+              borderRadius: 5,
+            }}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8A8983" strokeWidth="1.7" strokeLinecap="round" style={{ flex: 'none' }}>
+              <rect x="4" y="5.5" width="16" height="14" rx="2" />
+              <path d="M4 10h16" />
+              <path d="M8.5 3.5v4" />
+              <path d="M15.5 3.5v4" />
+            </svg>
+            <RangePicker
+              variant="borderless"
+              size="small"
+              suffixIcon={null}
+              value={rangeValue}
+              onChange={handleRangeChange}
+              format="DD/MM/YYYY"
+              placeholder={['Từ ngày', 'Đến ngày']}
+              style={{
+                width: 192,
+                padding: 0,
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 11.5,
+                color: '#35342F',
+              }}
+            />
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 4,
+              height: 30,
+              padding: '0 10px',
+              background: '#FFFFFF',
+              border: '1px solid #D8D7D2',
+              borderRadius: 5,
+            }}
+          >
+            <span style={{ font: "400 11.5px 'IBM Plex Sans', sans-serif", color: '#6E6D68' }}>
+              Thợ
+            </span>
+            <Select
+              variant="borderless"
+              size="small"
+              allowClear
+              showSearch
+              optionFilterProp="label"
+              placeholder="Tất cả"
+              suffixIcon={
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" strokeWidth="2.2" strokeLinecap="round">
+                  <path d="M6 9.5 12 15.5 18 9.5" />
+                </svg>
+              }
+              style={{ minWidth: 96 }}
+              value={username}
+              onChange={val => {
+                setUsername(val || undefined)
+                setPage(0)
+              }}
+              options={workerOptions}
+            />
+          </div>
+
+          <button
+            type="button"
+            className="pcut-dp-btn-secondary"
+            onClick={handleExport}
+            disabled={exporting}
+            style={{ marginLeft: 'auto', height: 30, padding: '0 13px' }}
+          >
+            {exporting ? 'Đang xuất...' : 'Xuất Excel'}
+          </button>
+        </div>
+      )}
+
+      {!hideFilters && !dealerPortalCompact && (
         <div
           style={{
             display: 'flex',
@@ -396,7 +507,7 @@ export const CutHistoryPanel: React.FC<CutHistoryPanelProps> = ({
             onChange={handleRangeChange}
             format="DD/MM/YYYY"
             placeholder={['Từ ngày', 'Đến ngày']}
-            style={{ width: 215, fontFamily: "'IBM Plex Mono', monospace", fontSize: 12 }}
+            style={{ width: 210, fontFamily: "'IBM Plex Mono', monospace", fontSize: 11.5, borderRadius: 5 }}
           />
 
           <Select
@@ -410,7 +521,7 @@ export const CutHistoryPanel: React.FC<CutHistoryPanelProps> = ({
               setUsername(val || undefined)
               setPage(0)
             }}
-            options={workerOptions.map(w => ({ value: w, label: w }))}
+            options={workerOptions}
           />
 
           {isAdmin && !hideDealerFilter && (
@@ -452,7 +563,7 @@ export const CutHistoryPanel: React.FC<CutHistoryPanelProps> = ({
             allowClear
             prefix={<SearchOutlined style={{ color: '#8A8983' }} />}
             placeholder="Tìm mẫu xe, chi tiết, thợ..."
-            style={{ width: 185 }}
+            style={{ width: 185, borderRadius: 5 }}
             value={keywordInput}
             onChange={e => {
               const v = e.target.value
@@ -479,7 +590,7 @@ export const CutHistoryPanel: React.FC<CutHistoryPanelProps> = ({
               borderColor: '#D8D7D2',
               borderRadius: 5,
               color: '#35342F',
-              fontSize: 12,
+              fontSize: 11.5,
             }}
           >
             {t('filters.refresh')}
@@ -497,7 +608,7 @@ export const CutHistoryPanel: React.FC<CutHistoryPanelProps> = ({
               background: '#FFFFFF',
               color: '#35342F',
               fontWeight: 500,
-              fontSize: 12,
+              fontSize: 11.5,
             }}
           >
             Xuất Excel
@@ -505,8 +616,8 @@ export const CutHistoryPanel: React.FC<CutHistoryPanelProps> = ({
         </div>
       )}
 
-      {/* Summary metrics strip — 100% số liệu thật từ /api/v2/cut-history/stats */}
-      {stats && (
+      {/* Summary metrics strip — chỉ hiện ở Admin, Dealer Portal bám sát Design HTML */}
+      {!dealerPortalCompact && stats && (
         <div
           style={{
             display: 'grid',
@@ -741,7 +852,7 @@ export const CutHistoryPanel: React.FC<CutHistoryPanelProps> = ({
                       font: "600 10.5px 'IBM Plex Sans', sans-serif",
                       letterSpacing: '0.04em',
                       color: '#6E6D68',
-                      textTransform: 'uppercase',
+                      textTransform: dealerPortalCompact ? 'none' : 'uppercase',
                     }}
                   >
                     <span>Giờ</span>
@@ -847,6 +958,7 @@ export const CutHistoryPanel: React.FC<CutHistoryPanelProps> = ({
                         </div>
 
                         <span
+                          title={r.username || undefined}
                           style={{
                             color: onSelectUsername && r.username ? '#5B21B6' : '#6E6D68',
                             overflow: 'hidden',
@@ -861,7 +973,7 @@ export const CutHistoryPanel: React.FC<CutHistoryPanelProps> = ({
                             }
                           }}
                         >
-                          {r.username || '—'}
+                          {r.userFullName || r.username || '—'}
                         </span>
 
                         <span
@@ -908,7 +1020,7 @@ export const CutHistoryPanel: React.FC<CutHistoryPanelProps> = ({
       )}
 
       {/* Phân trang */}
-      {total > 0 && (
+      {total > 0 && (!dealerPortalCompact || total > size) && (
         <div
           style={{
             display: 'flex',

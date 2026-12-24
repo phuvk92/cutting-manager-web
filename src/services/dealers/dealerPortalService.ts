@@ -4,6 +4,7 @@ import {
   DealerBrandingAssetSlot,
   DealerBrandingV2,
   DealerPlanV2,
+  DealerPortalLibraryV2,
   DealerPortalOverviewV2,
   DealerPortalReportV2,
   DealerPortalWorkersV2,
@@ -61,6 +62,17 @@ export const dealerPortalService = {
   ): Promise<PageResponse<SystemDevice>> => {
     const response = await axiosClient.get<PageResponse<SystemDevice>>(
       API_ENDPOINTS.DEALER_PORTAL_DEVICES,
+      { params, signal }
+    )
+    return response.data
+  },
+
+  getLibrary: async (
+    params?: { search?: string; page?: number; size?: number },
+    signal?: AbortSignal
+  ): Promise<DealerPortalLibraryV2> => {
+    const response = await axiosClient.get<DealerPortalLibraryV2>(
+      API_ENDPOINTS.DEALER_PORTAL_LIBRARY,
       { params, signal }
     )
     return response.data

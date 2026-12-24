@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Skeleton, Tooltip } from 'antd'
-import { ReloadOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import axios from 'axios'
 import { DealerSubHeader } from '@/components/dealerPortal/DealerSubHeader'
@@ -58,22 +57,16 @@ export const DealerDashboardPage: React.FC = () => {
   const maxBar = data?.maxDailyJobs || 0
   const lowThreshold = maxBar > 0 ? Math.max(1, Math.round(maxBar * 0.3)) : 0
 
+  const formatMeters = (val?: number | null) => {
+    if (val === null || val === undefined) return 'Chưa có dữ liệu'
+    return `${String(val).replace('.', ',')} m`
+  }
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
       <DealerSubHeader
         title="Tổng quan xưởng"
         subtitle={subtitle}
-        extra={
-          <button
-            type="button"
-            className="pcut-dp-btn-secondary"
-            onClick={() => loadOverview()}
-            disabled={loading}
-          >
-            <ReloadOutlined spin={loading} />
-            Làm mới
-          </button>
-        }
       />
 
       <div style={{ flex: 1, padding: '20px 24px 32px' }}>
@@ -105,8 +98,8 @@ export const DealerDashboardPage: React.FC = () => {
           </div>
         ) : data ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {/* 3 KPI CARDS */}
-            <div className="pcut-dp-kpi-3">
+            {/* 4 KPI CARDS matching Dealer Portal.dc.html */}
+            <div className="pcut-dp-kpi-4" style={{ gap: 14 }}>
               <div
                 style={{
                   padding: '14px 16px',
@@ -180,6 +173,42 @@ export const DealerDashboardPage: React.FC = () => {
                 }}
               >
                 <div style={{ font: "400 11.5px 'IBM Plex Sans', sans-serif", color: '#6E6D68' }}>
+                  Phim tiêu hao tháng này
+                </div>
+                <div
+                  style={{
+                    marginTop: 8,
+                    font:
+                      data.kpis.monthFilmMeters !== null && data.kpis.monthFilmMeters !== undefined
+                        ? "500 26px 'IBM Plex Mono', monospace"
+                        : "500 16px 'IBM Plex Sans', sans-serif",
+                    color:
+                      data.kpis.monthFilmMeters !== null && data.kpis.monthFilmMeters !== undefined
+                        ? '#1B1B19'
+                        : '#8A8983',
+                    minHeight: 32,
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  {formatMeters(data.kpis.monthFilmMeters)}
+                </div>
+                <div style={{ marginTop: 4, font: "400 11px 'IBM Plex Sans', sans-serif", color: '#8A8983' }}>
+                  {data.kpis.avgFilmMetersPerJob !== null && data.kpis.avgFilmMetersPerJob !== undefined
+                    ? `trung bình ${String(data.kpis.avgFilmMetersPerJob).replace('.', ',')} m / job`
+                    : 'Chưa có số liệu mét phim'}
+                </div>
+              </div>
+
+              <div
+                style={{
+                  padding: '14px 16px',
+                  background: '#FBFBFA',
+                  border: '1px solid #E4E3DE',
+                  borderRadius: 6,
+                }}
+              >
+                <div style={{ font: "400 11.5px 'IBM Plex Sans', sans-serif", color: '#6E6D68' }}>
                   Tỷ lệ cắt lỗi
                 </div>
                 <div
@@ -240,7 +269,7 @@ export const DealerDashboardPage: React.FC = () => {
                 <div
                   style={{
                     marginTop: 18,
-                    height: 158,
+                    height: 150,
                     display: 'flex',
                     alignItems: 'flex-end',
                     gap: 10,
@@ -414,7 +443,7 @@ export const DealerDashboardPage: React.FC = () => {
                   <div
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: '1fr 110px 110px 140px',
+                      gridTemplateColumns: '1fr 110px 110px 130px 140px',
                       padding: '8px 16px',
                       background: '#F1F0EC',
                       borderBottom: '1px solid #E4E3DE',
@@ -426,6 +455,7 @@ export const DealerDashboardPage: React.FC = () => {
                     <span>Thợ</span>
                     <span style={{ textAlign: 'right' }}>Job</span>
                     <span style={{ textAlign: 'right' }}>Cắt lỗi</span>
+                    <span style={{ textAlign: 'right' }}>Phim dùng</span>
                     <span style={{ textAlign: 'right' }}>Ca gần nhất</span>
                   </div>
 
@@ -451,27 +481,15 @@ export const DealerDashboardPage: React.FC = () => {
                           className="pcut-dp-row"
                           style={{
                             display: 'grid',
-                            gridTemplateColumns: '1fr 110px 110px 140px',
+                            gridTemplateColumns: '1fr 110px 110px 130px 140px',
                             padding: '10px 16px',
                             borderBottom: '1px solid #EFEEEA',
                             font: "400 12px 'IBM Plex Sans', sans-serif",
                             color: '#1B1B19',
                           }}
                         >
-                          <span style={{ fontWeight: 500 }}>
-                            {w.fullName}{' '}
-                            {w.fullName !== w.username && (
-                              <span
-                                style={{
-                                  fontFamily: "'IBM Plex Mono', monospace",
-                                  fontSize: 11,
-                                  color: '#8A8983',
-                                  fontWeight: 400,
-                                }}
-                              >
-                                ({w.username})
-                              </span>
-                            )}
+                          <span style={{ fontWeight: 500 }} title={`@${w.username}`}>
+                            {w.fullName}
                           </span>
                           <span style={{ textAlign: 'right', fontFamily: "'IBM Plex Mono', monospace" }}>
                             {w.totalJobs}
@@ -485,6 +503,17 @@ export const DealerDashboardPage: React.FC = () => {
                           >
                             {w.errorRatePercent !== null
                               ? `${String(w.errorRatePercent).replace('.', ',')}%`
+                              : '—'}
+                          </span>
+                          <span
+                            style={{
+                              textAlign: 'right',
+                              fontFamily: "'IBM Plex Mono', monospace",
+                              color: '#35342F',
+                            }}
+                          >
+                            {w.totalFilmMeters !== null && w.totalFilmMeters !== undefined
+                              ? `${String(w.totalFilmMeters).replace('.', ',')} m`
                               : '—'}
                           </span>
                           <span

@@ -975,9 +975,14 @@ export const DealerBrandingPage: React.FC = () => {
                   )}
                   {showDealerNameNextToLogo && (
                     <span
+                      title={previewTitle}
                       style={{
                         font: "600 12px 'IBM Plex Sans', sans-serif",
                         color: previewDark ? '#F4F3F0' : '#1B1B19',
+                        minWidth: 0,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
                       }}
                     >
                       {previewTitle}
@@ -986,11 +991,12 @@ export const DealerBrandingPage: React.FC = () => {
                   <span
                     style={{
                       marginLeft: 'auto',
+                      flex: 'none',
                       font: "400 10px 'IBM Plex Mono', monospace",
                       color: previewDark ? '#6B6975' : '#8A8983',
                     }}
                   >
-                    {branding?.dealerCode || 'PCUT'}
+                    v1.0.0
                   </span>
                 </div>
 
